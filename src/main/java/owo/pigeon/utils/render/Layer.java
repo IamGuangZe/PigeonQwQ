@@ -1,6 +1,6 @@
 package owo.pigeon.utils.render;
 
-import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 
 import static owo.pigeon.utils.render.Pipeline.GLOBAL_LINES_PIPELINE;
 import static owo.pigeon.utils.render.Pipeline.GLOBAL_QUADS_PIPELINE;

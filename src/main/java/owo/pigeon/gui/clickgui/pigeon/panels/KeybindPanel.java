@@ -43,7 +43,7 @@ public class KeybindPanel extends AbstractDisplableItem {
             displayValue = "Press a key...";
         } else {
             if (module.getKey() > 0) {
-                displayValue = InputConstants.Type.KEYSYM
+                displayValue = InputConstants.Type.KEYBOARD
                         .getOrCreate(module.getKey())
                         .getName()
                         .replace("key.keyboard.", "")
@@ -69,7 +69,7 @@ public class KeybindPanel extends AbstractDisplableItem {
     public boolean mouseClicked(MouseButtonEvent click, boolean doubled) {
         if (!hovered) return false;
 
-        if (click.button() == 0) {
+        if (click.button() == InputConstants.MOUSE_BUTTON_LEFT) {
             waitingForKey = !waitingForKey;
         }
 

@@ -2,7 +2,7 @@ package owo.pigeon.utils;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
-import org.lwjgl.glfw.GLFW;
+import org.lwjgl.sdl.SDLMouse;
 import owo.pigeon.mixin.accessors.IAccessorKeyMapping;
 
 import static owo.pigeon.Pigeon.mc;
@@ -26,16 +26,18 @@ public class KeybindUtil {
 
     public static boolean isPressed(int keyCode) {
         if (mc.getWindow() == null || keyCode == InputConstants.UNKNOWN.getValue()) return false;
-        return InputConstants.isKeyDown(mc.getWindow(), keyCode);
+        return InputConstants.isKeyDown(keyCode);
     }
 
     public static boolean isPressed(InputConstants.Key boundKey) {
         if (mc.getWindow() == null || boundKey == InputConstants.UNKNOWN) return false;
 
         if (boundKey.getType() == InputConstants.Type.MOUSE) {
-            return GLFW.glfwGetMouseButton(mc.getWindow().handle(), boundKey.getValue()) == GLFW.GLFW_PRESS;
+            int button = boundKey.getValue();
+            int mouseState = SDLMouse.SDL_GetMouseState(null, null);
+            return button > 0 && (mouseState & (1 << (button - 1))) != 0;
         } else {
-            return InputConstants.isKeyDown(mc.getWindow(), boundKey.getValue());
+            return InputConstants.isKeyDown(boundKey.getValue());
         }
     }
 
@@ -46,7 +48,7 @@ public class KeybindUtil {
 
     public static String getKeyDisplayName(int keyCode) {
         if (keyCode == -1) return "NONE";
-        return InputConstants.Type.KEYSYM
+        return InputConstants.Type.KEYBOARD
                 .getOrCreate(keyCode)
                 .getName()
                 .replace("key.keyboard.", "")

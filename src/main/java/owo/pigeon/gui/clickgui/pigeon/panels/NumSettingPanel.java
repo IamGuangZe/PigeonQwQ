@@ -1,5 +1,6 @@
 package owo.pigeon.gui.clickgui.pigeon.panels;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.MouseButtonEvent;
 import owo.pigeon.Pigeon;
@@ -108,7 +109,7 @@ public class NumSettingPanel extends SettingPanel {
     public boolean mouseClicked(MouseButtonEvent click, boolean doubled) {
         if (!hovered) return false;
 
-        if (sliderHovered && click.button() == 0) {
+        if (sliderHovered && click.button() == InputConstants.MOUSE_BUTTON_LEFT) {
             dragging = true;
             updateSliderValue(click.x());
         }
@@ -123,7 +124,7 @@ public class NumSettingPanel extends SettingPanel {
 
     @Override
     public void mouseDragged(MouseButtonEvent click, double offsetX, double offsetY) {
-        if (sliderHovered && dragging && click.button() == 0) {
+        if (sliderHovered && dragging && click.button() == InputConstants.MOUSE_BUTTON_LEFT) {
             updateSliderValue(click.x());
         }
     }

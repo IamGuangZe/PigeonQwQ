@@ -1,5 +1,6 @@
 package owo.pigeon.gui.clickgui.pigeon.panels;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.MouseButtonEvent;
 import owo.pigeon.settings.AbstractSetting;
@@ -113,7 +114,7 @@ public class ColorSettingPanel extends SettingPanel {
         if (!hovered) return false;
 
         for (int i = 0; i < 4; i++) {
-            if (sliderHovered[i] && click.button() == 0) {
+            if (sliderHovered[i] && click.button() == InputConstants.MOUSE_BUTTON_LEFT) {
                 dragging[i] = true;
                 updateSliderValue(click.x(), i);
             }
@@ -132,7 +133,7 @@ public class ColorSettingPanel extends SettingPanel {
     @Override
     public void mouseDragged(MouseButtonEvent click, double offsetX, double offsetY) {
         for (int i = 0; i < 4; i++) {
-            if (sliderHovered[i] && dragging[i] && click.button() == 0) {
+            if (sliderHovered[i] && dragging[i] && click.button() == InputConstants.MOUSE_BUTTON_LEFT) {
                 updateSliderValue(click.x(), i);
             }
         }

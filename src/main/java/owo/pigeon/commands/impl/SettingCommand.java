@@ -269,7 +269,7 @@ public class SettingCommand extends Command {
                     keySetting.setValue(keyCode);
                     value = keyCode == -1 ?
                             "None" :
-                            InputConstants.Type.KEYSYM.getOrCreate(keyCode)
+                            InputConstants.Type.KEYBOARD.getOrCreate(keyCode)
                                     .getName().replace("key.keyboard.", "").toUpperCase() + " (keycode: " + keyCode + ")";
                 } else if (setting instanceof ModeSetting<?> modeSetting) {
                     try {
@@ -365,7 +365,7 @@ public class SettingCommand extends Command {
             int code = s.getValue();
             if (code == -1) return "&cNone";
             try {
-                return InputConstants.Type.KEYSYM.getOrCreate(code)
+                return InputConstants.Type.KEYBOARD.getOrCreate(code)
                         .getName().replace("key.keyboard.", "").toUpperCase();
             } catch (Exception e) {
                 return String.valueOf(code);

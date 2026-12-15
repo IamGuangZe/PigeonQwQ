@@ -1,5 +1,6 @@
 package owo.pigeon.gui.clickgui.pigeon.panels;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.MouseButtonEvent;
 import owo.pigeon.gui.clickgui.pigeon.AbstractDisplableItem;
@@ -51,7 +52,7 @@ public class HidePanel extends AbstractDisplableItem {
     public boolean mouseClicked(MouseButtonEvent click, boolean doubled) {
         if (!hovered) return false;
 
-        if (click.button() == 0) {
+        if (click.button() == InputConstants.MOUSE_BUTTON_LEFT) {
             module.setHide(!module.isHide());
         }
 

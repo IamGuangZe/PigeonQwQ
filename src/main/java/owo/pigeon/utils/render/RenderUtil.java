@@ -1,17 +1,19 @@
 package owo.pigeon.utils.render;
 
-import com.mojang.blaze3d.IndexType;
-import com.mojang.blaze3d.PrimitiveTopology;
-import com.mojang.blaze3d.buffers.GpuBuffer;
-import com.mojang.blaze3d.buffers.GpuBufferSlice;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderTarget;
-import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.textures.GpuTextureView;
 import com.mojang.blaze3d.vertex.*;
+import com.mojang.renderpearl.api.buffers.GpuBuffer;
+import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
+import com.mojang.renderpearl.api.commands.RenderPass;
+import com.mojang.renderpearl.api.pipeline.IndexType;
+import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
+import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import com.mojang.renderpearl.api.textures.GpuTextureView;
+import com.mojang.renderpearl.api.vertex.VertexFormat;
 import net.minecraft.client.Camera;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.renderer.StagedVertexBuffer;
 import net.minecraft.client.renderer.block.BlockQuadOutput;
 import net.minecraft.client.renderer.block.BlockStateModelSet;
 import net.minecraft.client.renderer.block.ModelBlockRenderer;
@@ -66,7 +68,7 @@ public class RenderUtil {
                 IndexType indexType = indexBuffer.type();
                 try (RenderPass renderPass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(
                         () -> "pigeonqwq_3d", colorTexture, Optional.empty(), depthTexture, OptionalDouble.empty())) {
-                    renderPass.setPipeline(pipeline);
+                    renderPass.setPipeline(RenderSystem.getCompiledPipeline(pipeline));
                     RenderSystem.bindDefaultUniforms(renderPass);
                     renderPass.setVertexBuffer(0, vertexBuffer.slice());
                     renderPass.setIndexBuffer(indexGpuBuffer, indexType);
@@ -494,9 +496,19 @@ public class RenderUtil {
                 Matrix4fStack modelView = RenderSystem.getModelViewStack();
                 modelView.pushMatrix();
                 modelView.identity();
-                PreparedRenderType prepared = renderType.prepare();
-                prepared.drawFromBuffer(vertexBuffer, indexGpuBuffer, indexType, 0, 0, indexCount);
-                modelView.popMatrix();
+                try {
+                    PreparedRenderType prepared = renderType.prepare();
+                    StagedVertexBuffer.ExecuteInfo info = new StagedVertexBuffer.ExecuteInfo(vertexBuffer, indexGpuBuffer, indexType, 0, 0, indexCount, topology);
+                    RenderTarget mainRenderTarget = mc.gameRenderer.mainRenderTarget();
+                    GpuTextureView colorTexture = mainRenderTarget.getColorTextureView();
+                    GpuTextureView depthTexture = mainRenderTarget.getDepthTextureView();
+                    try (RenderPass renderPass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(
+                            () -> "pigeonqwq_block_model", colorTexture, Optional.empty(), depthTexture, OptionalDouble.empty())) {
+                        prepared.drawFromBuffer(info, renderPass);
+                    }
+                } finally {
+                    modelView.popMatrix();
+                }
             } finally {
                 vertexBuffer.close();
             }
@@ -536,6 +548,11 @@ public class RenderUtil {
         @Override
         public VertexConsumer setUv2(int u, int v) {
             return delegate.setUv2(u, v);
+        }
+
+        @Override
+        public VertexConsumer setUv3(float u, float v) {
+            return delegate.setUv3(u, v);
         }
 
         @Override

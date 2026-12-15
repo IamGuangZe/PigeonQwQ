@@ -73,7 +73,7 @@ public class AntiBot extends Module {
     @Handler
     public void onPacketReceive(PacketEvent.ReceivePacketEvent.Pre event) {
         if (event.getPacket() instanceof ClientboundRemoveEntitiesPacket packet) {
-            for (int entityId : packet.getEntityIds()) {
+            for (int entityId : packet.entityIds()) {
                 notAlwaysInRadiusSet.remove(entityId);
             }
         }

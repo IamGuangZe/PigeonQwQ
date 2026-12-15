@@ -80,7 +80,7 @@ public class SettingPanel extends AbstractDisplableItem {
                 displayValue = "Press a key...";
             } else {
                 if (keySetting.getValue() > 0) {
-                    displayValue = InputConstants.Type.KEYSYM
+                    displayValue = InputConstants.Type.KEYBOARD
                             .getOrCreate(keySetting.getValue())
                             .getName()
                             .replace("key.keyboard.", "")
@@ -166,7 +166,7 @@ public class SettingPanel extends AbstractDisplableItem {
     public boolean mouseClicked(MouseButtonEvent click, boolean doubled) {
         if (!hovered) return false;
 
-        if (click.button() == 0) {
+        if (click.button() == InputConstants.MOUSE_BUTTON_LEFT) {
             if (setting instanceof EnableSetting enableSetting) {
                 enableSetting.setValue(!enableSetting.getValue());
             } else if (setting instanceof ExpandSetting expandSetting) {
@@ -180,7 +180,7 @@ public class SettingPanel extends AbstractDisplableItem {
             } else if (setting instanceof BlockSetting || setting instanceof CharSetting || setting instanceof StringSetting) {
                 mc.gui.setScreen(new SettingEditScreen(setting));
             }
-        } else if (click.button() == 1) {
+        } else if (click.button() == InputConstants.MOUSE_BUTTON_RIGHT) {
             if (setting instanceof ModeSetting<?> modeSetting) {
                 switchToPreviousMode(modeSetting);
             }

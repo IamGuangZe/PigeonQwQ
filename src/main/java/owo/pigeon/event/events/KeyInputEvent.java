@@ -1,7 +1,7 @@
 package owo.pigeon.event.events;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.input.KeyEvent;
-import org.lwjgl.glfw.GLFW;
 import owo.pigeon.event.Event;
 
 public class KeyInputEvent extends Event {
@@ -19,6 +19,6 @@ public class KeyInputEvent extends Event {
     }
 
     public boolean isPressed() {
-        return action == GLFW.GLFW_PRESS;
+        return action == InputConstants.PRESS;
     }
 }

@@ -1,5 +1,6 @@
 package owo.pigeon.gui.clickgui.pigeon.edits;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
@@ -110,7 +111,7 @@ public class ListSettingEditScreen extends Screen {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent click, boolean doubled) {
-        if (click.button() == 0) {
+        if (click.button() == InputConstants.MOUSE_BUTTON_LEFT) {
             int listY = this.textField.getY() + 50;
             int itemHeight = FontUtil.font.lineHeight + 4;
             int listLeft = this.textField.getX();

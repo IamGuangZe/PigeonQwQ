@@ -62,7 +62,7 @@ public class PlayerUtil {
     }
 
     public static boolean isBreakingBlock() {
-        return mc.player.swinging &&
+        return mc.player.isSwinging() &&
                 mc.hitResult != null && mc.hitResult.getType() == HitResult.Type.BLOCK &&
                 mc.gameMode.getPlayerMode() != GameType.ADVENTURE &&
                 KeybindUtil.isPressed(mc.options.keyAttack);

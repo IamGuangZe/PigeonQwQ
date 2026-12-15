@@ -1,5 +1,6 @@
 package owo.pigeon.gui.clickgui.pigeon.panels;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -131,11 +132,11 @@ public class CategoryPanel extends AbstractDisplableItem {
 
     public boolean mouseClicked(MouseButtonEvent click, boolean doubled) {
         if (hovered) {
-            if (click.button() == 0) {
+            if (click.button() == InputConstants.MOUSE_BUTTON_LEFT) {
                 movepanel = true;
                 mx = (int) (x - click.x());
                 my = (int) (y - click.y());
-            } else if (click.button() == 1) {
+            } else if (click.button() == InputConstants.MOUSE_BUTTON_RIGHT) {
                 expandProgress.setTarget(expandProgress.isExpanded() ? 0.0f : 1.0f);
             }
             return true;
@@ -154,7 +155,7 @@ public class CategoryPanel extends AbstractDisplableItem {
     }
 
     public void mouseReleased(MouseButtonEvent click) {
-        if (click.button() == 0) {
+        if (click.button() == InputConstants.MOUSE_BUTTON_LEFT) {
             movepanel = false;
         }
 
