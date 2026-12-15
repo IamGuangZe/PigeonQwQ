@@ -25,7 +25,7 @@ public class KeybindUtil {
     }
 
     public static boolean isPressed(int keyCode) {
-        if (mc.getWindow() == null || keyCode == InputConstants.UNKNOWN.getValue()) return false;
+        if (mc.getWindow() == null || keyCode <= 0) return false;
         return InputConstants.isKeyDown(keyCode);
     }
 

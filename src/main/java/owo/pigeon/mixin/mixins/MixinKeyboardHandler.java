@@ -1,5 +1,6 @@
 package owo.pigeon.mixin.mixins;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyboardHandler;
 import net.minecraft.client.input.KeyEvent;
 import org.spongepowered.asm.mixin.Mixin;
@@ -13,7 +14,7 @@ import owo.pigeon.event.events.KeyInputEvent;
 public class MixinKeyboardHandler {
     @Inject(method = "keyPress", at = @At("HEAD"))
     private void onKeyPress(long window, int action, KeyEvent input, CallbackInfo ci) {
-        if (input.key() != -1)
+        if (input.key() != InputConstants.UNKNOWN.getValue())
             Pigeon.EVENT_BUS.post(new KeyInputEvent(action, input)).now();
     }
 }

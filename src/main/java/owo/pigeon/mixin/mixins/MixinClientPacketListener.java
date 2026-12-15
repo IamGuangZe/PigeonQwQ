@@ -20,6 +20,8 @@ import owo.pigeon.event.events.WorldChangeEvent;
 import owo.pigeon.utils.chat.ChatUtil;
 import owo.pigeon.utils.world.ServerUtil;
 
+import static owo.pigeon.Pigeon.mc;
+
 @Mixin(ClientPacketListener.class)
 public abstract class MixinClientPacketListener {
 
@@ -76,7 +78,7 @@ public abstract class MixinClientPacketListener {
 
     @Inject(method = "tick", at = @At("TAIL"))
     private void onTickTail(CallbackInfo ci) {
-        this.pingDebugMonitor.tick();
+        if (!mc.getDebugOverlay().showNetworkCharts()) this.pingDebugMonitor.tick();
     }
 
     @Inject(method = "handlePongResponse", at = @At("TAIL"))
