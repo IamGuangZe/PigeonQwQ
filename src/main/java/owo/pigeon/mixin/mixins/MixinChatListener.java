@@ -12,8 +12,18 @@ import owo.pigeon.event.events.MessageEvent;
 @Mixin(ChatListener.class)
 public class MixinChatListener {
     @Inject(method = "handleSystemMessage", at = @At("HEAD"), cancellable = true)
-    private void onHandleSystemMessage(Component message, boolean overlay, CallbackInfo ci) {
-        MessageEvent.ReceiveMessageEvent event = new MessageEvent.ReceiveMessageEvent(message, overlay);
+    private void onHandleSystemMessage(Component message, boolean server, CallbackInfo ci) {
+        MessageEvent.ReceiveMessageEvent event = new MessageEvent.ReceiveMessageEvent(message, false);
+        Pigeon.EVENT_BUS.post(event).now();
+
+        if (event.isCancelled()) {
+            ci.cancel();
+        }
+    }
+
+    @Inject(method = "handleOverlay", at = @At("HEAD"), cancellable = true)
+    private void onHandleOverlay(Component message, CallbackInfo ci) {
+        MessageEvent.ReceiveMessageEvent event = new MessageEvent.ReceiveMessageEvent(message, true);
         Pigeon.EVENT_BUS.post(event).now();
 
         if (event.isCancelled()) {
