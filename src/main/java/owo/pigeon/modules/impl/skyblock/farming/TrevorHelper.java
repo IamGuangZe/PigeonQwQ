@@ -1,7 +1,6 @@
 package owo.pigeon.modules.impl.skyblock.farming;
 
 import net.engio.mbassy.listener.Handler;
-import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.animal.Animal;
@@ -16,7 +15,7 @@ import owo.pigeon.settings.ColorSetting;
 import owo.pigeon.settings.EnableSetting;
 import owo.pigeon.settings.ModeSetting;
 import owo.pigeon.utils.ColorUtil;
-import owo.pigeon.utils.chat.ChatUtil;
+import owo.pigeon.utils.chat.ComponentUtil;
 import owo.pigeon.utils.hypixel.skyblock.SkyblockUtil;
 import owo.pigeon.utils.render.RenderUtil;
 
@@ -90,18 +89,9 @@ public class TrevorHelper extends Module {
         }
 
         if (autoAccept.getValue() && message.contains("[YES]")) {
-            for (Component sibling : messageText.getSiblings()) {
-                if (sibling.getString().contains("[YES]")) {
-                    if (sibling.getStyle() != null && sibling.getStyle().getClickEvent() != null) {
-                        ClickEvent clickEvent = sibling.getStyle().getClickEvent();
-
-                        if (clickEvent instanceof ClickEvent.RunCommand(String command)) {
-                            mc.execute(() -> mc.player.connection.sendChat(command));
-                            ChatUtil.sendDebugMessage(this.name, "Send Command : " + command);
-                            break;
-                        }
-                    }
-                }
+            for (ComponentUtil.ClickableComponent option : ComponentUtil.collectClickable(messageText)) {
+                if (!ColorUtil.removeColor(option.text()).contains("[YES]")) continue;
+                if (ComponentUtil.executeClick(option.clickEvent(), this.name, "Auto Accept")) break;
             }
         }
     }
