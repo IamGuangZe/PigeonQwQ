@@ -38,7 +38,7 @@ public class AutoTipall extends Module {
         tick++;
 
         if (tick >= interval.getValue() * 60 * 20) {
-            mc.player.connection.sendCommand("tipall");
+            mc.player.connection.sendChat("/tipall");
             tick = 0;
         }
     }
