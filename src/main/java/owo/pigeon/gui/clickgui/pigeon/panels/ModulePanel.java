@@ -7,9 +7,7 @@ import net.minecraft.client.input.MouseButtonEvent;
 import owo.pigeon.gui.clickgui.pigeon.AbstractDisplableItem;
 import owo.pigeon.modules.Module;
 import owo.pigeon.modules.impl.client.PigeonQwQ;
-import owo.pigeon.settings.AbstractNumSetting;
 import owo.pigeon.settings.AbstractSetting;
-import owo.pigeon.settings.ColorSetting;
 import owo.pigeon.utils.ColorUtil;
 import owo.pigeon.utils.ModuleUtil;
 import owo.pigeon.utils.animation.AnimationValue;
@@ -39,13 +37,7 @@ public class ModulePanel extends AbstractDisplableItem {
         this.height = height;
 
         for (AbstractSetting<?> setting : module.getSettings()) {
-            if (setting instanceof AbstractNumSetting) {
-                settingPanels.add(new NumSettingPanel(setting, x, 0, width, height));
-            } else if (setting instanceof ColorSetting) {
-                settingPanels.add(new ColorSettingPanel(setting, x, 0, width, height));
-            } else {
-                settingPanels.add(new SettingPanel(setting, x, 0, width, height));
-            }
+            settingPanels.add(SettingPanel.create(setting, x, 0, width, height));
         }
 
         hidePanel = new HidePanel(module, x, 0, width, height);
@@ -95,14 +87,7 @@ public class ModulePanel extends AbstractDisplableItem {
             for (SettingPanel panel : visiblePanels) {
                 panel.x = this.x;
                 panel.y = currentY;
-
-                if (panel instanceof NumSettingPanel) {
-                    panel.height = this.height / 2 + 8;
-                } else if (panel instanceof ColorSettingPanel) {
-                    panel.height = this.height / 2 + 20;
-                } else {
-                    panel.height = this.height / 2;
-                }
+                panel.height = panel.getPanelHeight(this.height);
                 panel.width = this.width;
                 panel.drawScreen(context, mouseX, mouseY, delta);
                 currentY += panel.height;
@@ -128,13 +113,7 @@ public class ModulePanel extends AbstractDisplableItem {
     private int computeFullSettingsHeight() {
         int fullHeight = 0;
         for (SettingPanel panel : visiblePanels) {
-            if (panel instanceof NumSettingPanel) {
-                fullHeight += this.height / 2 + 8;
-            } else if (panel instanceof ColorSettingPanel) {
-                fullHeight += this.height / 2 + 20;
-            } else {
-                fullHeight += this.height / 2;
-            }
+            fullHeight += panel.getPanelHeight(this.height);
         }
         fullHeight += this.height / 2; // hidePanel
         fullHeight += this.height / 2; // keybindPanel
@@ -222,13 +201,7 @@ public class ModulePanel extends AbstractDisplableItem {
         int fullHeight = 0;
         for (SettingPanel panel : settingPanels) {
             if (panel.getSetting().isVisible()) {
-                if (panel instanceof NumSettingPanel) {
-                    fullHeight += this.height / 2 + 8;
-                } else if (panel instanceof ColorSettingPanel) {
-                    fullHeight += this.height / 2 + 20;
-                } else {
-                    fullHeight += this.height / 2;
-                }
+                fullHeight += panel.getPanelHeight(this.height);
             }
         }
         fullHeight += this.height / 2; // hidePanel

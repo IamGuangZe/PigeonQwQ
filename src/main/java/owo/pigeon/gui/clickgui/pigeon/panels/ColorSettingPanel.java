@@ -15,13 +15,17 @@ import static owo.pigeon.utils.render.FontUtil.font;
 public class ColorSettingPanel extends SettingPanel {
     public ColorSetting colorSetting;
 
-    private boolean hovered;
     private final boolean[] sliderHovered = new boolean[4];
     private final boolean[] dragging = new boolean[4];
 
     public ColorSettingPanel(AbstractSetting<?> setting, int x, int y, int width, int height) {
         super(setting, x, y, width, height);
         colorSetting = (ColorSetting) setting;
+    }
+
+    @Override
+    public int getPanelHeight(int baseHeight) {
+        return baseHeight / 2 + 20;
     }
 
     @Override

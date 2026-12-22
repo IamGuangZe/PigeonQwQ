@@ -19,13 +19,17 @@ import static owo.pigeon.utils.render.FontUtil.font;
 public class NumSettingPanel extends SettingPanel {
     public AbstractNumSetting<?> numberSetting;
 
-    private boolean hovered;
     private boolean sliderHovered;
     private boolean dragging;
 
     public NumSettingPanel(AbstractSetting<?> setting, int x, int y, int width, int height) {
         super(setting, x, y, width, height);
         numberSetting = (AbstractNumSetting<?>) setting;
+    }
+
+    @Override
+    public int getPanelHeight(int baseHeight) {
+        return baseHeight / 2 + 8;
     }
 
     @Override
