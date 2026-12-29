@@ -1,9 +1,9 @@
-package owo.pigeon.gui.clickgui.pigeon.panels;
+package owo.pigeon.gui.clickgui.v1.panels;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import owo.pigeon.gui.clickgui.pigeon.AbstractDisplableItem;
+import owo.pigeon.gui.clickgui.v1.AbstractDisplableItem;
 import owo.pigeon.settings.*;
 import owo.pigeon.utils.ColorUtil;
 import owo.pigeon.utils.render.RenderUtil;

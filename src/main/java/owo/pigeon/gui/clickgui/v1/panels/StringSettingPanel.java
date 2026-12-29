@@ -1,25 +1,25 @@
-package owo.pigeon.gui.clickgui.pigeon.panels;
+package owo.pigeon.gui.clickgui.v1.panels;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.MouseButtonEvent;
-import owo.pigeon.gui.clickgui.pigeon.edits.ListSettingEditScreen;
+import owo.pigeon.gui.clickgui.v1.edits.SettingEditScreen;
 import owo.pigeon.settings.AbstractSetting;
-import owo.pigeon.settings.ListSetting;
+import owo.pigeon.settings.StringSetting;
 
 import static owo.pigeon.Pigeon.mc;
 
-public class ListSettingPanel extends SettingPanel {
-    private final ListSetting listSetting;
+public class StringSettingPanel extends SettingPanel {
+    private final StringSetting stringSetting;
 
-    public ListSettingPanel(AbstractSetting<?> setting, int x, int y, int width, int height) {
+    public StringSettingPanel(AbstractSetting<?> setting, int x, int y, int width, int height) {
         super(setting, x, y, width, height);
-        this.listSetting = (ListSetting) setting;
+        this.stringSetting = (StringSetting) setting;
     }
 
     @Override
     protected void drawContent(GuiGraphicsExtractor context) {
-        drawValue(context, "&b[" + listSetting.size() + " items]");
+        drawValue(context, "\"&7" + stringSetting.getValue().replace("&", "&&") + "&r\"");
     }
 
     @Override
@@ -27,7 +27,7 @@ public class ListSettingPanel extends SettingPanel {
         if (!hovered) return false;
 
         if (click.button() == InputConstants.MOUSE_BUTTON_LEFT) {
-            mc.gui.setScreen(new ListSettingEditScreen(listSetting));
+            mc.gui.setScreen(new SettingEditScreen(setting));
         }
 
         return true;

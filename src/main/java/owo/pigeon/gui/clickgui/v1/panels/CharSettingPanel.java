@@ -1,9 +1,9 @@
-package owo.pigeon.gui.clickgui.pigeon.panels;
+package owo.pigeon.gui.clickgui.v1.panels;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.MouseButtonEvent;
-import owo.pigeon.gui.clickgui.pigeon.edits.SettingEditScreen;
+import owo.pigeon.gui.clickgui.v1.edits.SettingEditScreen;
 import owo.pigeon.settings.AbstractSetting;
 import owo.pigeon.settings.CharSetting;
 

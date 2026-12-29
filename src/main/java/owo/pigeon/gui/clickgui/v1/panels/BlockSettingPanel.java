@@ -1,22 +1,25 @@
-package owo.pigeon.gui.clickgui.pigeon.panels;
+package owo.pigeon.gui.clickgui.v1.panels;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.MouseButtonEvent;
+import owo.pigeon.gui.clickgui.v1.edits.SettingEditScreen;
 import owo.pigeon.settings.AbstractSetting;
-import owo.pigeon.settings.EnableSetting;
+import owo.pigeon.settings.BlockSetting;
 
-public class EnableSettingPanel extends SettingPanel {
-    private final EnableSetting enableSetting;
+import static owo.pigeon.Pigeon.mc;
 
-    public EnableSettingPanel(AbstractSetting<?> setting, int x, int y, int width, int height) {
+public class BlockSettingPanel extends SettingPanel {
+    private final BlockSetting blockSetting;
+
+    public BlockSettingPanel(AbstractSetting<?> setting, int x, int y, int width, int height) {
         super(setting, x, y, width, height);
-        this.enableSetting = (EnableSetting) setting;
+        this.blockSetting = (BlockSetting) setting;
     }
 
     @Override
     protected void drawContent(GuiGraphicsExtractor context) {
-        drawValue(context, enableSetting.getValue() ? "&atrue" : "&cfalse");
+        drawValue(context, blockSetting.getValue().getName().getString());
     }
 
     @Override
@@ -24,7 +27,7 @@ public class EnableSettingPanel extends SettingPanel {
         if (!hovered) return false;
 
         if (click.button() == InputConstants.MOUSE_BUTTON_LEFT) {
-            enableSetting.setValue(!enableSetting.getValue());
+            mc.gui.setScreen(new SettingEditScreen(setting));
         }
 
         return true;

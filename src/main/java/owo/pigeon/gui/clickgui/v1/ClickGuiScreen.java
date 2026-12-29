@@ -1,4 +1,4 @@
-package owo.pigeon.gui.clickgui.pigeon;
+package owo.pigeon.gui.clickgui.v1;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
@@ -6,9 +6,9 @@ import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import owo.pigeon.Pigeon;
-import owo.pigeon.gui.clickgui.pigeon.panels.CategoryPanel;
-import owo.pigeon.gui.clickgui.pigeon.panels.ModulePanel;
-import owo.pigeon.gui.clickgui.pigeon.panels.SettingPanel;
+import owo.pigeon.gui.clickgui.v1.panels.CategoryPanel;
+import owo.pigeon.gui.clickgui.v1.panels.ModulePanel;
+import owo.pigeon.gui.clickgui.v1.panels.SettingPanel;
 import owo.pigeon.modules.Category;
 import owo.pigeon.modules.impl.client.ClickGui;
 import owo.pigeon.utils.ModuleUtil;

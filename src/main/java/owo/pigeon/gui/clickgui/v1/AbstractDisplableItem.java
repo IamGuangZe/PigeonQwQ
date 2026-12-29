@@ -1,4 +1,4 @@
-package owo.pigeon.gui.clickgui.pigeon;
+package owo.pigeon.gui.clickgui.v1;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import owo.pigeon.modules.impl.client.ClickGui;
