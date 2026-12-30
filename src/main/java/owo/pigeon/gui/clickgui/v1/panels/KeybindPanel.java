@@ -1,9 +1,10 @@
-package owo.pigeon.gui.clickgui.pigeon.panels;
+package owo.pigeon.gui.clickgui.v1.panels;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import owo.pigeon.gui.clickgui.pigeon.AbstractDisplableItem;
+import owo.pigeon.gui.clickgui.v1.AbstractDisplableItem;
 import owo.pigeon.modules.Module;
 import owo.pigeon.utils.ColorUtil;
 import owo.pigeon.utils.render.RenderUtil;
@@ -12,11 +13,12 @@ import java.awt.*;
 
 import static owo.pigeon.utils.render.FontUtil.font;
 
-public class HidePanel extends AbstractDisplableItem {
+public class KeybindPanel extends AbstractDisplableItem {
     private final Module module;
     private boolean hovered;
+    private boolean waitingForKey;
 
-    public HidePanel(Module module, int x, int y, int width, int height) {
+    public KeybindPanel(Module module, int x, int y, int width, int height) {
         this.module = module;
         this.x = x;
         this.y = y;
@@ -34,12 +36,27 @@ public class HidePanel extends AbstractDisplableItem {
         context.pose().pushMatrix();
         context.pose().scale(scale, scale);
 
-        boolean value = module.isHide();
-        String displayValue = value ? "&atrue" : "&cfalse";
+        String displayValue;
+        String displayName = "bind";
+
+        if (waitingForKey) {
+            displayValue = "Press a key...";
+        } else {
+            if (module.getKey() > 0) {
+                displayValue = InputConstants.Type.KEYBOARD
+                        .getOrCreate(module.getKey())
+                        .getName()
+                        .replace("key.keyboard.", "")
+                        .replace(".", " ")
+                        .toUpperCase();
+            } else {
+                displayValue = "&cNone";
+            }
+        }
 
         context.text(
                 font,
-                ColorUtil.parseColor("hide : " + displayValue),
+                ColorUtil.parseColor(displayName + " : " + displayValue),
                 (int) ((x + 4) / scale),
                 (int) ((y + (float) height / 2 - (float) font.lineHeight * scale / 2) / scale),
                 Color.LIGHT_GRAY.getRGB());
@@ -53,7 +70,7 @@ public class HidePanel extends AbstractDisplableItem {
         if (!hovered) return false;
 
         if (click.button() == InputConstants.MOUSE_BUTTON_LEFT) {
-            module.setHide(!module.isHide());
+            waitingForKey = !waitingForKey;
         }
 
         return true;
@@ -61,5 +78,24 @@ public class HidePanel extends AbstractDisplableItem {
 
     public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
         return hovered;
+    }
+
+    public void keyPressed(KeyEvent input) {
+        if (waitingForKey) {
+            if (input.input() == InputConstants.KEY_ESCAPE) {
+                module.setKey(-1);
+            } else {
+                module.setKey(input.input());
+            }
+            waitingForKey = false;
+        }
+    }
+
+    public Module getModule() {
+        return module;
+    }
+
+    public boolean isWaitingForKey() {
+        return waitingForKey;
     }
 }

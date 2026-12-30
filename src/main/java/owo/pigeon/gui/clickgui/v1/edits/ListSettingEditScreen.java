@@ -1,4 +1,4 @@
-package owo.pigeon.gui.clickgui.pigeon.edits;
+package owo.pigeon.gui.clickgui.v1.edits;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.gui.GuiGraphicsExtractor;

@@ -11,7 +11,8 @@ import owo.pigeon.BuildConfig;
 import owo.pigeon.commands.CommandManager;
 import owo.pigeon.config.ConfigManager;
 import owo.pigeon.event.Event;
-import owo.pigeon.gui.clickgui.pigeon.ClickGuiScreen;
+import owo.pigeon.gui.clickgui.v1.ClickGuiScreen;
+import owo.pigeon.gui.clickgui.v2.V2ClickGuiScreen;
 import owo.pigeon.modules.ModuleManager;
 import owo.pigeon.modules.impl.client.PigeonQwQ;
 import owo.pigeon.utils.ModuleUtil;
@@ -31,6 +32,7 @@ public class Pigeon implements ModInitializer {
     public static ModuleManager moduleManager;
     public static CommandManager commandManager;
     public static ClickGuiScreen clickGuiScreen;
+    public static V2ClickGuiScreen clickGuiV2Screen;
     public static ConfigManager configManager;
 
     public static final String MOD_ID = "pigeonqwq";
@@ -52,6 +54,7 @@ public class Pigeon implements ModInitializer {
         commandManager.init();
 
         clickGuiScreen = new ClickGuiScreen();
+        clickGuiV2Screen = new V2ClickGuiScreen();
 
         configManager = new ConfigManager();
         configManager.init();
