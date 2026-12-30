@@ -17,6 +17,7 @@ import owo.pigeon.utils.ModuleUtil;
 import owo.pigeon.utils.chat.ChatUtil;
 
 import java.awt.*;
+import java.util.Arrays;
 
 public class SettingCommand extends Command {
     public SettingCommand() {
@@ -285,6 +286,7 @@ public class SettingCommand extends Command {
                         return;
                     }
                 } else if (setting instanceof StringSetting) {
+                    value = String.join(" ", Arrays.copyOfRange(args, 2, args.length));
                     ((StringSetting) setting).setValue(value);
                 } else {
                     CommandUtil.sendCommandError(CommandUtil.ErrorReason.IncorrectArgument,
