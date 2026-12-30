@@ -60,6 +60,9 @@ processResources {
 
 def generateBuildConfig = tasks.register("generateBuildConfig") {
     def outputDir = layout.buildDirectory.dir("generated/sources/owo/pigeon/buildconfig")
+    inputs.property "mod_version", project.mod_version
+    inputs.property "minecraft_version", project.minecraft_version
+    inputs.property "version", project.version
     outputs.dir outputDir
     doLast {
         def dir = new File(outputDir.get().asFile, "owo/pigeon")
