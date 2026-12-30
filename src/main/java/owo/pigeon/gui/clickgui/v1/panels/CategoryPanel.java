@@ -5,6 +5,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import owo.pigeon.gui.clickgui.v1.AbstractDisplableItem;
 import owo.pigeon.modules.Category;
 import owo.pigeon.modules.Module;
@@ -57,7 +58,8 @@ public class CategoryPanel extends AbstractDisplableItem {
             RenderUtil.drawBorder(context, x, y, width, height, hovered ? Color.YELLOW.getRGB() : Color.RED.getRGB());
 
         // Draw category item icon
-        if (category.equals(Category.PLAYER)) {
+        boolean iconsAvailable = Items.COMPASS.builtInRegistryHolder().areComponentsBound();
+        if (iconsAvailable && category.equals(Category.PLAYER) && mc.player != null) {
             ItemStack iconSkull = category.getIcon();
             ItemStack playerSkull = ItemUtil.getSkullFromPlayer(mc.player);
 
@@ -74,11 +76,15 @@ public class CategoryPanel extends AbstractDisplableItem {
         int iconX = x + 2;
         int iconY = y + height / 2 - iconSize / 2;
 
-        context.pose().pushMatrix();
-        context.pose().translate(iconX, iconY);
-        context.pose().scale(scale, scale);
-        context.item(category.getIcon(), 0, 0);
-        context.pose().popMatrix();
+        if (iconsAvailable) {
+            context.pose().pushMatrix();
+            context.pose().translate(iconX, iconY);
+            context.pose().scale(scale, scale);
+            context.item(category.getIcon(), 0, 0);
+            context.pose().popMatrix();
+        } else {
+            context.fill(iconX + 2, iconY + 2, iconX + iconSize - 2, iconY + iconSize - 2, 0x66FFFFFF);
+        }
 
         int textOffset = iconSize + 4; // icon width + gap
         context.text(font,

@@ -200,6 +200,7 @@ public class V2ClickGuiScreen extends Screen {
 
         float scroll = sidebarScroll.getScroll();
         int itemWidth = layout.sidebarViewportW - 6;
+        boolean iconsAvailable = Items.COMPASS.builtInRegistryHolder().areComponentsBound();
         for (int i = 0; i < itemCount; i++) {
             int itemY = (int) (layout.sidebarViewportY + i * itemStride - scroll);
             if (itemY + SIDEBAR_ITEM_HEIGHT < layout.sidebarViewportY || itemY > layout.sidebarViewportY + layout.sidebarViewportH) {
@@ -223,13 +224,25 @@ public class V2ClickGuiScreen extends Screen {
                 );
             }
 
-            if (homeIcon == null) homeIcon = Items.COMPASS.getDefaultInstance();
-            ItemStack icon = i == 0 ? homeIcon : getCategoryIcon(categories.get(i - 1));
-            context.pose().pushMatrix();
-            context.pose().translate(layout.sidebarViewportX + 7, itemY + 6);
-            context.pose().scale(0.75f, 0.75f);
-            context.item(icon, 0, 0);
-            context.pose().popMatrix();
+            if (iconsAvailable) {
+                if (homeIcon == null) homeIcon = Items.COMPASS.getDefaultInstance();
+                ItemStack icon = i == 0 ? homeIcon : getCategoryIcon(categories.get(i - 1));
+                context.pose().pushMatrix();
+                context.pose().translate(layout.sidebarViewportX + 7, itemY + 6);
+                context.pose().scale(0.75f, 0.75f);
+                context.item(icon, 0, 0);
+                context.pose().popMatrix();
+            } else {
+                V2Renderer.roundedRect(
+                        context,
+                        layout.sidebarViewportX + 9,
+                        itemY + 8,
+                        9,
+                        9,
+                        3,
+                        V2Renderer.withAlpha(selected ? accent : COLOR_MUTED, alpha * 0.6f)
+                );
+            }
 
             String label = i == 0 ? "Home" : formatCategory(categories.get(i - 1));
             int labelColor = selected ? COLOR_TEXT : (hovered ? COLOR_TEXT : COLOR_MUTED);
