@@ -1,5 +1,7 @@
 package owo.pigeon.gui.clickgui.v2;
 
+import com.mojang.authlib.GameProfile;
+import com.mojang.authlib.properties.Property;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
@@ -21,6 +23,7 @@ import owo.pigeon.modules.impl.client.PigeonQwQ;
 import owo.pigeon.settings.AbstractSetting;
 import owo.pigeon.settings.ListSetting;
 import owo.pigeon.utils.ColorUtil;
+import owo.pigeon.utils.ItemUtil;
 import owo.pigeon.utils.ModuleUtil;
 import owo.pigeon.utils.render.FontUtil;
 
@@ -30,7 +33,7 @@ import static owo.pigeon.Pigeon.mc;
 
 public class V2ClickGuiScreen extends Screen {
     private enum Page {
-        HOME, CATEGORY, MODULE
+        HOME, CATEGORY, MODULE, SEARCH
     }
 
     private static final int SIDEBAR_ITEM_HEIGHT = 24;
@@ -56,6 +59,7 @@ public class V2ClickGuiScreen extends Screen {
     private final V2ScrollArea sidebarScroll = new V2ScrollArea();
     private final V2ScrollArea contentScroll = new V2ScrollArea();
     private final V2ScrollArea editorScroll = new V2ScrollArea();
+    private final V2TextInput searchInput = new V2TextInput("");
     private final Map<Module, Float> switchAnims = new HashMap<>();
     private ItemStack homeIcon;
 
@@ -73,6 +77,7 @@ public class V2ClickGuiScreen extends Screen {
     private V2SettingWidget activeInlineWidget;
     private ListSetting editingListSetting;
     private V2TextInput listInput;
+    private boolean searchFocused;
 
     public V2ClickGuiScreen() {
         super(Component.literal("ClickGui v2"));
@@ -151,11 +156,35 @@ public class V2ClickGuiScreen extends Screen {
         context.text(
                 FontUtil.font,
                 "PigeonQwQ",
-                layout.sidebarX + 12,
-                layout.sidebarY + 12,
+                layout.sidebarViewportX + 6,
+                layout.sidebarY + 10,
                 V2Renderer.withAlpha(accent, alpha),
                 false
         );
+
+        int searchBorderColor = searchFocused ? V2Renderer.withAlpha(accent, alpha * 0.8f) : V2Renderer.withAlpha(0x33FFFFFF, alpha);
+        V2Renderer.roundedBorder(
+                context,
+                layout.searchX,
+                layout.searchY,
+                layout.searchW,
+                layout.searchH,
+                6,
+                searchBorderColor,
+                V2Renderer.withAlpha(0x33000000, alpha)
+        );
+        if (searchInput.getText().isEmpty() && !searchFocused) {
+            context.text(
+                    FontUtil.font,
+                    "Search...",
+                    layout.searchX + 6,
+                    V2Renderer.textY(layout.searchY, layout.searchH),
+                    V2Renderer.withAlpha(COLOR_MUTED, alpha),
+                    false
+            );
+        } else {
+            searchInput.render(context, layout.searchX + 6, layout.searchY, layout.searchW - 12, layout.searchH, V2Renderer.withAlpha(COLOR_TEXT, alpha), accent, alpha);
+        }
 
         int itemCount = 1 + categories.size();
         int itemStride = SIDEBAR_ITEM_HEIGHT + SIDEBAR_ITEM_GAP;
@@ -195,7 +224,7 @@ public class V2ClickGuiScreen extends Screen {
             }
 
             if (homeIcon == null) homeIcon = Items.COMPASS.getDefaultInstance();
-            ItemStack icon = i == 0 ? homeIcon : categories.get(i - 1).getIcon();
+            ItemStack icon = i == 0 ? homeIcon : getCategoryIcon(categories.get(i - 1));
             context.pose().pushMatrix();
             context.pose().translate(layout.sidebarViewportX + 7, itemY + 6);
             context.pose().scale(0.75f, 0.75f);
@@ -226,6 +255,25 @@ public class V2ClickGuiScreen extends Screen {
         );
     }
 
+    private ItemStack getCategoryIcon(Category category) {
+        if (category == Category.PLAYER && mc.player != null) {
+            GameProfile profile = mc.player.getGameProfile();
+            if (profile != null) {
+                Collection<Property> textures = profile.properties().get("textures");
+                if (!textures.isEmpty()) {
+                    String playerTexture = textures.iterator().next().value();
+                    if (playerTexture != null && !playerTexture.isEmpty()) {
+                        String iconTexture = ItemUtil.getSkullTexture(category.getIcon());
+                        if (!playerTexture.equals(iconTexture)) {
+                            category.setIcon(ItemUtil.getSkullFromPlayer(mc.player));
+                        }
+                    }
+                }
+            }
+        }
+        return category.getIcon();
+    }
+
     private void renderTitleBar(GuiGraphicsExtractor context, Layout layout, int mouseX, int mouseY, int accent, float alpha) {
         V2Renderer.roundedRect(
                 context,
@@ -244,13 +292,17 @@ public class V2ClickGuiScreen extends Screen {
             title = formatCategory(selectedCategory) + " Modules";
         } else if (page == Page.MODULE && selectedModule != null) {
             title = selectedModule.name + " Settings";
+        } else if (page == Page.SEARCH) {
+            title = "Search: " + searchInput.getText();
         } else {
             title = "ClickGui";
         }
 
+        int titleMaxWidth = layout.titleW - 24 - (canGoBack() ? layout.backW + 12 : 0);
+        String displayTitle = fitTitle(title, Math.max(20, titleMaxWidth));
         context.text(
                 FontUtil.font,
-                title,
+                displayTitle,
                 layout.titleX + 12,
                 V2Renderer.textY(layout.titleY, layout.titleH),
                 V2Renderer.withAlpha(COLOR_TEXT, alpha),
@@ -294,6 +346,7 @@ public class V2ClickGuiScreen extends Screen {
             case HOME -> renderHome(context, layout, mouseX, mouseY, accent, alpha);
             case CATEGORY -> renderCategory(context, layout, mouseX, mouseY, delta, accent, alpha);
             case MODULE -> renderModule(context, layout, mouseX, mouseY, delta, accent, alpha);
+            case SEARCH -> renderSearch(context, layout, mouseX, mouseY, delta, accent, alpha);
         }
 
         context.disableScissor();
@@ -330,7 +383,7 @@ public class V2ClickGuiScreen extends Screen {
             );
             context.text(
                     FontUtil.font,
-                    "v" + Pigeon.MOD_VERSION + "  |  Developed by GuangZe233",
+                    "v" + Pigeon.MOD_VERSION + " | Developed by GuangZe233",
                     layout.viewportX + 14,
                     heroY + 26,
                     V2Renderer.withAlpha(COLOR_MUTED, alpha),
@@ -423,7 +476,14 @@ public class V2ClickGuiScreen extends Screen {
     }
 
     private void renderCategory(GuiGraphicsExtractor context, Layout layout, int mouseX, int mouseY, float delta, int accent, float alpha) {
-        List<Module> modules = getModules(selectedCategory);
+        renderModuleList(context, layout, mouseX, mouseY, delta, accent, alpha, getModules(selectedCategory), "No modules in this category.");
+    }
+
+    private void renderSearch(GuiGraphicsExtractor context, Layout layout, int mouseX, int mouseY, float delta, int accent, float alpha) {
+        renderModuleList(context, layout, mouseX, mouseY, delta, accent, alpha, getSearchResults(), "No modules found.");
+    }
+
+    private void renderModuleList(GuiGraphicsExtractor context, Layout layout, int mouseX, int mouseY, float delta, int accent, float alpha, List<Module> modules, String emptyText) {
         int rowWidth = layout.viewportW - 8;
         int contentTop = layout.viewportY + 8 - (int) contentScroll.getScroll();
         int stride = MODULE_ROW_HEIGHT + MODULE_ROW_GAP;
@@ -433,7 +493,7 @@ public class V2ClickGuiScreen extends Screen {
         if (modules.isEmpty()) {
             context.text(
                     FontUtil.font,
-                    "No modules in this category.",
+                    emptyText,
                     layout.viewportX + 2,
                     layout.viewportY + 10,
                     V2Renderer.withAlpha(COLOR_MUTED, alpha),
@@ -664,7 +724,23 @@ public class V2ClickGuiScreen extends Screen {
         double mouseY = click.y();
         int button = click.button();
 
+        if (searchFocused && !isInside((int) mouseX, (int) mouseY, layout.searchX, layout.searchY, layout.searchW, layout.searchH)) {
+            stopSearchFocus();
+        }
+
+        if (isInside((int) mouseX, (int) mouseY, layout.searchX, layout.searchY, layout.searchW, layout.searchH)) {
+            searchFocused = true;
+            clearWaitingForKeyInput();
+            mc.onTextInputFocusChange(this, true);
+            searchInput.setCursorFromMouse(click.x(), layout.searchX + 6, layout.searchW - 12);
+            return true;
+        }
+
         if (canGoBack() && isInside((int) mouseX, (int) mouseY, layout.backX, layout.backY, layout.backW, layout.backH)) {
+            if (page == Page.SEARCH) {
+                searchInput.setText("");
+                stopSearchFocus();
+            }
             goBack();
             return true;
         }
@@ -676,9 +752,22 @@ public class V2ClickGuiScreen extends Screen {
             int index = (int) ((mouseY - layout.sidebarViewportY + sidebarScroll.getScroll()) / (SIDEBAR_ITEM_HEIGHT + SIDEBAR_ITEM_GAP));
             if (index >= 0 && index < 1 + categories.size()) {
                 if (index == 0) {
-                    navigateTo(Page.HOME, null, null);
+                    if (page == Page.SEARCH) {
+                        searchInput.setText("");
+                        stopSearchFocus();
+                        applyPage(Page.HOME, null, null);
+                    } else {
+                        navigateTo(Page.HOME, null, null);
+                    }
                 } else {
-                    navigateTo(Page.CATEGORY, categories.get(index - 1), null);
+                    Category category = categories.get(index - 1);
+                    if (page == Page.SEARCH) {
+                        searchInput.setText("");
+                        stopSearchFocus();
+                        applyPage(Page.CATEGORY, category, null);
+                    } else {
+                        navigateTo(Page.CATEGORY, category, null);
+                    }
                 }
             }
             return true;
@@ -695,6 +784,8 @@ public class V2ClickGuiScreen extends Screen {
                 handleCategoryClick(layout, (int) mouseX, (int) mouseY, button);
             } else if (page == Page.MODULE) {
                 handleModuleClick(layout, (int) mouseX, (int) mouseY, button);
+            } else if (page == Page.SEARCH) {
+                handleSearchClick(layout, (int) mouseX, (int) mouseY, button);
             }
             return true;
         }
@@ -719,7 +810,14 @@ public class V2ClickGuiScreen extends Screen {
     }
 
     private void handleCategoryClick(Layout layout, int mouseX, int mouseY, int button) {
-        List<Module> modules = getModules(selectedCategory);
+        handleModuleListClick(layout, mouseX, mouseY, button, getModules(selectedCategory));
+    }
+
+    private void handleSearchClick(Layout layout, int mouseX, int mouseY, int button) {
+        handleModuleListClick(layout, mouseX, mouseY, button, getSearchResults());
+    }
+
+    private void handleModuleListClick(Layout layout, int mouseX, int mouseY, int button, List<Module> modules) {
         int contentTop = layout.viewportY + 8 - (int) contentScroll.getScroll();
         int index = (int) ((mouseY - contentTop) / (MODULE_ROW_HEIGHT + MODULE_ROW_GAP));
         if (index < 0 || index >= modules.size()) return;
@@ -860,6 +958,29 @@ public class V2ClickGuiScreen extends Screen {
             }
             return true;
         }
+        if (searchFocused) {
+            if (input.isEscape()) {
+                if (!searchInput.getText().isEmpty()) {
+                    searchInput.setText("");
+                    onSearchChanged();
+                }
+                stopSearchFocus();
+                return true;
+            }
+            if (input.isConfirmation()) {
+                List<Module> results = getSearchResults();
+                if (!results.isEmpty()) {
+                    Module module = results.get(0);
+                    stopSearchFocus();
+                    navigateTo(Page.MODULE, module.category, module);
+                }
+                return true;
+            }
+            searchInput.handleKey(input, 64);
+            onSearchChanged();
+            return true;
+        }
+
         if (waitingForModuleKey && page == Page.MODULE && selectedModule != null) {
             if (input.input() == InputConstants.KEY_ESCAPE) {
                 selectedModule.setKey(-1);
@@ -879,6 +1000,14 @@ public class V2ClickGuiScreen extends Screen {
             }
         }
 
+        if (input.hasControlDown() && input.input() == InputConstants.KEY_F) {
+            searchFocused = true;
+            clearWaitingForKeyInput();
+            mc.onTextInputFocusChange(this, true);
+            searchInput.selectAll();
+            return true;
+        }
+
         return super.keyPressed(input);
     }
 
@@ -895,6 +1024,14 @@ public class V2ClickGuiScreen extends Screen {
             activeInlineWidget.handleInlineChar(event);
             return true;
         }
+        if (searchFocused) {
+            int codepoint = event.codepoint();
+            if (codepoint >= 32 && codepoint != 127) {
+                searchInput.insert(event.codepointAsString(), 64);
+                onSearchChanged();
+            }
+            return true;
+        }
         return super.charTyped(event);
     }
 
@@ -906,6 +1043,7 @@ public class V2ClickGuiScreen extends Screen {
             mc.onTextInputFocusChange(this, false);
         }
         closeListEditor();
+        stopSearchFocus();
         mc.gui.setScreen(parentScreen);
     }
 
@@ -966,6 +1104,56 @@ public class V2ClickGuiScreen extends Screen {
         } else if (page == Page.CATEGORY) {
             applyPage(Page.HOME, null, null);
         }
+    }
+
+    private void clearWaitingForKeyInput() {
+        waitingForModuleKey = false;
+        if (selectedModule != null) {
+            for (V2SettingWidget widget : getWidgets(selectedModule)) {
+                widget.clearWaiting();
+            }
+        }
+    }
+
+    private void stopSearchFocus() {
+        if (searchFocused) {
+            searchFocused = false;
+            mc.onTextInputFocusChange(this, false);
+        }
+    }
+
+    private void onSearchChanged() {
+        String query = searchInput.getText().trim();
+        if (!query.isEmpty()) {
+            if (page != Page.SEARCH) {
+                history.push(currentState());
+                applyPage(Page.SEARCH, null, null);
+            } else {
+                contentScroll.scrollToTop();
+            }
+        } else if (page == Page.SEARCH) {
+            if (!history.isEmpty()) {
+                PageState previous = history.pop();
+                applyPage(previous.page, previous.category, previous.module);
+            } else {
+                applyPage(Page.HOME, null, null);
+            }
+        }
+    }
+
+    private List<Module> getSearchResults() {
+        String query = searchInput.getText().trim().toLowerCase();
+        if (query.isEmpty()) return List.of();
+        List<Module> results = new ArrayList<>();
+        for (Module module : ModuleUtil.getAllModule()) {
+            String name = module.name.toLowerCase();
+            String category = formatCategory(module.category).toLowerCase();
+            String suffix = module.getSuffix() == null ? "" : module.getSuffix().toLowerCase();
+            if (name.contains(query) || category.contains(query) || suffix.contains(query)) {
+                results.add(module);
+            }
+        }
+        return results;
     }
 
     private List<Module> getModules(Category category) {
@@ -1177,6 +1365,15 @@ public class V2ClickGuiScreen extends Screen {
         return actionX + FontUtil.font.width(actionLabel);
     }
 
+    private String fitTitle(String text, int maxWidth) {
+        if (FontUtil.font.width(text) <= maxWidth) return text;
+        String result = text;
+        while (result.length() > 1 && FontUtil.font.width(result + "...") > maxWidth) {
+            result = result.substring(0, result.length() - 1);
+        }
+        return result + "...";
+    }
+
     private String fitEditText(String text, int maxWidth) {
         if (FontUtil.font.width(text) <= maxWidth) return text;
         String result = text;
@@ -1217,7 +1414,11 @@ public class V2ClickGuiScreen extends Screen {
         int contentW = panelX + panelW - padding - contentX;
         int contentH = panelH - padding * 2;
 
-        int sidebarHeaderH = 34;
+        int sidebarHeaderH = 56;
+        int searchX = sidebarX + 4;
+        int searchY = sidebarY + 28;
+        int searchW = sidebarW - 14;
+        int searchH = 22;
         int sidebarViewportX = sidebarX + 4;
         int sidebarViewportY = sidebarY + sidebarHeaderH;
         int sidebarViewportW = sidebarW - 8;
@@ -1237,6 +1438,7 @@ public class V2ClickGuiScreen extends Screen {
         return new Layout(
                 panelX, panelY, panelW, panelH,
                 sidebarX, sidebarY, sidebarW, sidebarH,
+                searchX, searchY, searchW, searchH,
                 sidebarViewportX, sidebarViewportY, sidebarViewportW, sidebarViewportH,
                 contentX, contentY, contentW, contentH,
                 contentX, contentY, titleW, TITLE_HEIGHT,
@@ -1267,17 +1469,22 @@ public class V2ClickGuiScreen extends Screen {
 
     private static String getKeyDisplayName(int key) {
         if (key <= 0) return "NONE";
-        return InputConstants.Type.KEYBOARD
+        String keyName = InputConstants.Type.KEYBOARD
                 .getOrCreate(key)
                 .getName()
                 .replace("key.keyboard.", "")
                 .replace(".", " ")
-                .toUpperCase();
+                .toLowerCase();
+        if (!keyName.isEmpty()) {
+            keyName = keyName.substring(0, 1).toUpperCase() + keyName.substring(1);
+        }
+        return keyName;
     }
 
     private record Layout(
             int panelX, int panelY, int panelW, int panelH,
             int sidebarX, int sidebarY, int sidebarW, int sidebarH,
+            int searchX, int searchY, int searchW, int searchH,
             int sidebarViewportX, int sidebarViewportY, int sidebarViewportW, int sidebarViewportH,
             int contentX, int contentY, int contentW, int contentH,
             int titleX, int titleY, int titleW, int titleH,
