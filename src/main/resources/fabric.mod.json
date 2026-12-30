@@ -4,9 +4,22 @@
   "version": "${version}",
   "name": "PigeonQwQ",
   "description": "",
-  "authors": [],
-  "contact": {},
-  "license": "unlicense",
+  "authors": [
+    "GuangZe233"
+  ],
+  "contact": {
+    "homepage": "https://github.com/IamGuangZe/PigeonQwQ",
+    "sources": "https://github.com/IamGuangZe/PigeonQwQ",
+    "issues": "https://github.com/IamGuangZe/PigeonQwQ/issues"
+  },
+  "custom": {
+    "modmenu": {
+      "links": {
+        "modmenu.github_releases": "https://github.com/IamGuangZe/PigeonQwQ/releases"
+      }
+    }
+  },
+  "license": "Unlicense",
   "icon": "assets/pigeonqwq/icon.png",
   "environment": "client",
   "entrypoints": {
