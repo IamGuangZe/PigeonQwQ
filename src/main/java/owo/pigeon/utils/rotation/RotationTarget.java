@@ -7,6 +7,8 @@ import java.util.function.Consumer;
 
 import static owo.pigeon.Pigeon.mc;
 
+// Reference: https://github.com/CCBlueX/LiquidBounce/blob/main/src/main/kotlin/net/ccbluex/liquidbounce/utils/aiming/RotationTarget.kt
+
 public class RotationTarget {
     private final Rotation rotation;
     private final AngleSmooth smooth;

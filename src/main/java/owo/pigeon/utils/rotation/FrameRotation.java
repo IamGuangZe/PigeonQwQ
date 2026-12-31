@@ -5,6 +5,8 @@ import owo.pigeon.utils.player.RotationUtil;
 
 import static owo.pigeon.Pigeon.mc;
 
+// Reference: https://github.com/CCBlueX/LiquidBounce/blob/main/src/main/kotlin/net/ccbluex/liquidbounce/features/module/modules/combat/ModuleAimbot.kt
+
 public final class FrameRotation {
     private static float pendingYaw;
     private static float pendingPitch;

@@ -13,11 +13,7 @@ import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.Relative;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.level.ClipContext;
-import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.EntityHitResult;
-import net.minecraft.world.phys.HitResult;
-import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.*;
 import owo.pigeon.event.events.PacketEvent;
 import owo.pigeon.event.events.WorldChangeEvent;
 import owo.pigeon.modules.impl.client.PigeonQwQ;
@@ -29,6 +25,8 @@ import owo.pigeon.utils.player.RotationUtil;
 import java.util.Objects;
 
 import static owo.pigeon.Pigeon.mc;
+
+// Reference: https://github.com/CCBlueX/LiquidBounce/blob/main/src/main/kotlin/net/ccbluex/liquidbounce/utils/aiming/RotationManager.kt
 
 public final class RotationManager {
     public static final RotationManager INSTANCE = new RotationManager();

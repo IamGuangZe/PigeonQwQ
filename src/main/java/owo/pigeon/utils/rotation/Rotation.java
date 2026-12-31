@@ -8,6 +8,8 @@ import owo.pigeon.utils.player.RotationUtil;
 
 import java.util.Objects;
 
+// Reference: https://github.com/CCBlueX/LiquidBounce/blob/main/src/main/kotlin/net/ccbluex/liquidbounce/utils/aiming/data/Rotation.kt
+
 public final class Rotation {
     public static final Rotation ZERO = new Rotation(0.0f, 0.0f, true);
 

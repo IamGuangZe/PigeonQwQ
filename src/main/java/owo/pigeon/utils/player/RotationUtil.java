@@ -13,6 +13,8 @@ import java.util.Optional;
 
 import static owo.pigeon.Pigeon.mc;
 
+// Reference: https://github.com/CCBlueX/LiquidBounce/blob/main/src/main/kotlin/net/ccbluex/liquidbounce/utils/aiming/utils/RotationUtil.kt
+
 public class RotationUtil {
     public static float angleDifference(float a, float b) {
         return Mth.wrapDegrees(a - b);

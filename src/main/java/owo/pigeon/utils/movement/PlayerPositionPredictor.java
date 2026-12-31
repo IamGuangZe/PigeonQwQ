@@ -20,6 +20,9 @@ import java.util.Optional;
 
 import static owo.pigeon.Pigeon.mc;
 
+// Reference: https://github.com/CCBlueX/LiquidBounce/blob/main/src/main/kotlin/net/ccbluex/liquidbounce/utils/entity/EntityExtensions.kt
+// Reference: https://github.com/CCBlueX/LiquidBounce/blob/main/src/main/kotlin/net/ccbluex/liquidbounce/utils/movement/MovementUtils.kt
+
 public final class PlayerPositionPredictor {
     public record Prediction(Vec3 position, Vec3 motion, boolean onGround) {
     }

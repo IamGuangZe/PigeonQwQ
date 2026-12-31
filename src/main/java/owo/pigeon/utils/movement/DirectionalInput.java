@@ -4,6 +4,8 @@ import net.minecraft.client.Options;
 import net.minecraft.client.player.ClientInput;
 import net.minecraft.world.entity.player.Input;
 
+// Reference: https://github.com/CCBlueX/LiquidBounce/blob/main/src/main/kotlin/net/ccbluex/liquidbounce/utils/movement/DirectionalInput.kt
+
 public record DirectionalInput(boolean forwards, boolean backwards, boolean left, boolean right) {
     public static final DirectionalInput NONE = new DirectionalInput(false, false, false, false);
     public static final DirectionalInput FORWARDS = new DirectionalInput(true, false, false, false);

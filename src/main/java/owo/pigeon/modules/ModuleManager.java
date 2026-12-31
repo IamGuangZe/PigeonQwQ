@@ -28,8 +28,8 @@ import owo.pigeon.modules.impl.skyblock.farming.RotationLock;
 import owo.pigeon.modules.impl.skyblock.farming.TrevorHelper;
 import owo.pigeon.modules.impl.skyblock.hunting.AutoReel;
 import owo.pigeon.modules.impl.skyblock.mining.CrystalStructure;
-import owo.pigeon.modules.impl.skyblock.mining.LegitNuker;
 import owo.pigeon.modules.impl.skyblock.mining.NoNBTUpdate;
+import owo.pigeon.modules.impl.skyblock.mining.Nuker;
 import owo.pigeon.modules.impl.skyblock.misc.*;
 import owo.pigeon.modules.impl.skyblock.nether.DojoHelper;
 import owo.pigeon.modules.impl.skyblock.player.AutoBreath;
@@ -126,7 +126,7 @@ public class ModuleManager {
 
         modules.add(new CrystalStructure());
         modules.add(new NoNBTUpdate());
-        modules.add(new LegitNuker());
+        modules.add(new Nuker());
 
         modules.add(new ArmorColor());
         modules.add(new AutoCombine());

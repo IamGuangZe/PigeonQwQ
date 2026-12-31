@@ -28,6 +28,8 @@ public class TimiteMiner extends Module {
         super("TimiteMiner", Category.RIFT);
     }
 
+    // TODO: 参考 Nuker 实现静默转头挖掘
+
     public enum TimiteStage {
         YOUNGITE(0), TIMITE(1), OBSOLITE(2);
 

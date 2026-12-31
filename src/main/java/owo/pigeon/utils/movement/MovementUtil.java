@@ -13,6 +13,8 @@ import owo.pigeon.utils.rotation.RotationManager;
 
 import static owo.pigeon.Pigeon.mc;
 
+// Reference: https://github.com/CCBlueX/LiquidBounce/blob/main/src/main/kotlin/net/ccbluex/liquidbounce/utils/movement/MovementUtils.kt
+
 public final class MovementUtil {
     private MovementUtil() {
     }

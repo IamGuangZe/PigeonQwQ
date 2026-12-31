@@ -24,11 +24,7 @@ import owo.pigeon.utils.block.MiningUtil;
 import owo.pigeon.utils.chat.ChatUtil;
 import owo.pigeon.utils.player.RotationUtil;
 import owo.pigeon.utils.render.RenderUtil;
-import owo.pigeon.utils.rotation.LinearAngleSmooth;
-import owo.pigeon.utils.rotation.MovementCorrection;
-import owo.pigeon.utils.rotation.Rotation;
-import owo.pigeon.utils.rotation.RotationManager;
-import owo.pigeon.utils.rotation.RotationTarget;
+import owo.pigeon.utils.rotation.*;
 
 import java.awt.*;
 import java.util.*;
@@ -37,12 +33,12 @@ import java.util.List;
 import static owo.pigeon.Pigeon.isDebug;
 import static owo.pigeon.Pigeon.mc;
 
-public class LegitNuker extends Module {
-    public LegitNuker() {
-        super("LegitNuker", Category.MINING);
+public class Nuker extends Module {
+    public Nuker() {
+        super("Nuker", Category.MINING);
     }
 
-    // 该模块全部代码由 GLM-5-Turbo 模型完成
+    // 该模块全部代码由 GLM-5-Turbo & DeepSeek-V4.1-Flash-1214 模型完成
 
     public enum MithrilSort {
         NONE, HARDNESS_ASC, HARDNESS_DESC
@@ -125,7 +121,7 @@ public class LegitNuker extends Module {
             } else {
                 timeoutTimer++;
                 if (timeoutTimer > timeout.getValue() * 20) {
-                    ChatUtil.sendDebugMessage("LegitNuker",
+                    ChatUtil.sendDebugMessage("Nuker",
                             String.format("Timeout reached for %s, skipping...",
                                     miningStartTarget.toShortString()));
                     ignoredPositions.put(miningStartTarget, mineCounter);
@@ -472,7 +468,7 @@ public class LegitNuker extends Module {
         if (hitResult.getType() == HitResult.Type.MISS) return true;
         boolean pass = hitResult.getBlockPos().equals(expectedBlock);
         if (!pass) {
-            ChatUtil.sendDebugMessage("LegitNuker",
+            ChatUtil.sendDebugMessage("Nuker",
                     String.format("occluded: expect %s hit %s",
                             expectedBlock.toShortString(), hitResult.getBlockPos().toShortString()));
         }
@@ -603,20 +599,20 @@ public class LegitNuker extends Module {
         if (bestVisible == null) {
             bestVisible = findEdgeVisiblePoint(eyes, pos, state, reach, currentYaw, currentPitch);
             if (bestVisible != null) {
-                ChatUtil.sendDebugMessage("LegitNuker", "fallback: edge visible point");
+                ChatUtil.sendDebugMessage("Nuker", "fallback: edge visible point");
             }
         }
 
         Vec3 result = bestVisible;
         if (result != null) {
-            ChatUtil.sendDebugMessage("LegitNuker",
+            ChatUtil.sendDebugMessage("Nuker",
                     String.format("aim: %.2f %.2f %.2f (vis)", result.x, result.y, result.z));
         } else if (bestInvisible != null) {
             result = bestInvisible;
-            ChatUtil.sendDebugMessage("LegitNuker",
+            ChatUtil.sendDebugMessage("Nuker",
                     String.format("aim: %.2f %.2f %.2f (invis-fallback)", result.x, result.y, result.z));
         } else {
-            ChatUtil.sendDebugMessage("LegitNuker", String.format("aim: NONE for %s", pos.toShortString()));
+            ChatUtil.sendDebugMessage("Nuker", String.format("aim: NONE for %s", pos.toShortString()));
         }
         return result;
     }

@@ -1,5 +1,7 @@
 package owo.pigeon.utils.rotation;
 
+// Reference: https://github.com/CCBlueX/LiquidBounce/blob/main/src/main/kotlin/net/ccbluex/liquidbounce/utils/aiming/features/processors/anglesmooth/impl/InterpolationAngleSmooth.kt
+
 public class InterpolationAngleSmooth extends AngleSmooth {
     private final float horizontalSpeed;
     private final float verticalSpeed;
