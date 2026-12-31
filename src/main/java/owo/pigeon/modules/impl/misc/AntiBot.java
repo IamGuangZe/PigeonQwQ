@@ -25,6 +25,7 @@ import static owo.pigeon.Pigeon.mc;
 public class AntiBot extends Module {
     public AntiBot() {
         super("AntiBot", Category.MISC);
+        nameMinLength.linkMax(nameMaxLength);
     }
 
     public EnableSetting literalNpc = setting("literal-npc", true, v -> true);

@@ -18,6 +18,7 @@ public class Eagle extends Module {
 
     public Eagle() {
         super("Eagle", Category.MOVEMENT);
+        minDelay.linkMax(maxDelay);
     }
 
     public final IntSetting minDelay = setting("min-delay", 2, 0, 10, v -> true);

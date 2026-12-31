@@ -18,6 +18,7 @@ import static owo.pigeon.Pigeon.mc;
 public class ClickSlotTest extends Module {
     public ClickSlotTest() {
         super("ClickSlotTest", Category.DEBUG);
+        minDelay.linkMax(maxDelay);
     }
 
     public IntSetting minDelay = setting("min-delay", 2, 0, 20, v -> true);

@@ -28,6 +28,7 @@ import static owo.pigeon.Pigeon.mc;
 public class AutoClicker extends Module {
     public AutoClicker() {
         super("AutoClicker", Category.COMBAT);
+        minCPS.linkMax(maxCPS);
     }
 
     public EnableSetting vanillaDelay = setting("vanilla-delay", false, v -> true);
