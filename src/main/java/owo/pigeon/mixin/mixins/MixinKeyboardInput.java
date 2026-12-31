@@ -8,6 +8,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import owo.pigeon.Pigeon;
 import owo.pigeon.event.events.MoveInputEvent;
+import owo.pigeon.utils.movement.MovementUtil;
 
 @Mixin(KeyboardInput.class)
 public class MixinKeyboardInput {
@@ -16,5 +17,6 @@ public class MixinKeyboardInput {
     private void onTickTail(CallbackInfo ci) {
         ClientInput input = (ClientInput) (Object) this;
         Pigeon.EVENT_BUS.post(new MoveInputEvent(input)).now();
+        MovementUtil.applySilentCorrection(input);
     }
 }

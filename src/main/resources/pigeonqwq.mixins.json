@@ -39,6 +39,8 @@
     "mixins.MixinKeyboardInput",
     "mixins.MixinLevelRenderer",
     "mixins.MixinLightTexture",
+    "mixins.MixinLivingEntityRenderer",
+    "mixins.MixinLocalPlayer",
     "mixins.MixinMinecraft",
     "mixins.MixinMobEffectFogEnvironment",
     "mixins.MixinMouseHandler",
@@ -46,6 +48,7 @@
     "mixins.MixinOptionInstance",
     "mixins.MixinRebuildTask",
     "mixins.MixinScreenEffectRenderer",
+    "mixins.MixinServerboundUseItemPacket",
     "mixins.MixinTooltipDisplay",
     "mixins.MixinWeatherEffectRenderer"
   ]

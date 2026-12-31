@@ -1,9 +1,12 @@
 package owo.pigeon.mixin.mixins;
 
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -13,6 +16,11 @@ import owo.pigeon.interfaces.ICameraOverriddenEntity;
 import owo.pigeon.modules.impl.render.FreeLook;
 import owo.pigeon.modules.impl.render.TrueSight;
 import owo.pigeon.utils.ModuleUtil;
+import owo.pigeon.utils.movement.MovementUtil;
+import owo.pigeon.utils.rotation.Rotation;
+import owo.pigeon.utils.rotation.RotationManager;
+
+import static owo.pigeon.Pigeon.mc;
 
 @Mixin(Entity.class)
 public class MixinEntity implements ICameraOverriddenEntity {
@@ -32,6 +40,14 @@ public class MixinEntity implements ICameraOverriddenEntity {
             this.cameraYaw += (float) yawDelta;
             ci.cancel();
         }
+    }
+
+    @ModifyExpressionValue(method = "moveRelative", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;getInputVector(Lnet/minecraft/world/phys/Vec3;FF)Lnet/minecraft/world/phys/Vec3;"))
+    private Vec3 onMoveRelative(Vec3 original, @Local(argsOnly = true) Vec3 input, @Local(argsOnly = true) float speed) {
+        if ((Object) this != mc.player || !RotationManager.shouldCorrectMovement()) return original;
+        Rotation rotation = RotationManager.getCurrentRotation();
+        if (rotation == null) return original;
+        return MovementUtil.getInputVector(input, speed, rotation.getYaw());
     }
 
     @ModifyReturnValue(method = "isInvisibleTo", at = @At("RETURN"))

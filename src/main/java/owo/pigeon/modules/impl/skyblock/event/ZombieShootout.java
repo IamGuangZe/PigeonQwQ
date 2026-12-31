@@ -19,12 +19,17 @@ import owo.pigeon.modules.Module;
 import owo.pigeon.settings.EnableSetting;
 import owo.pigeon.settings.FloatSetting;
 import owo.pigeon.settings.IntSetting;
+import owo.pigeon.settings.ModeSetting;
 import owo.pigeon.utils.ColorUtil;
 import owo.pigeon.utils.ItemUtil;
 import owo.pigeon.utils.ScoreBoardUtil;
 import owo.pigeon.utils.WorldUtil;
 import owo.pigeon.utils.player.PlayerUtil;
-import owo.pigeon.utils.player.RotationUtil;
+import owo.pigeon.utils.rotation.InterpolationAngleSmooth;
+import owo.pigeon.utils.rotation.MovementCorrection;
+import owo.pigeon.utils.rotation.Rotation;
+import owo.pigeon.utils.rotation.RotationManager;
+import owo.pigeon.utils.rotation.RotationTarget;
 
 import java.util.HashMap;
 import java.util.List;
@@ -62,6 +67,7 @@ public class ZombieShootout extends Module {
     public IntSetting sampleInterval = setting("sample-interval", 6, 1, 10, "ticks", v -> true);
     public IntSetting shotInterval = setting("shot-interval", 10, 1, 20, "ticks", v -> true);
     public EnableSetting assumeHit = setting("assume-hit", false, v -> true);
+    public ModeSetting<MovementCorrection> movementCorrection = setting("movement-correction", MovementCorrection.SILENT, v -> true);
 
     private int dartSlot = -1;
     private Object currentTarget;
@@ -90,6 +96,7 @@ public class ZombieShootout extends Module {
             currentTarget = null;
             targetAimPos = null;
             dartSlot = -1;
+            RotationManager.clearRotationTarget(this);
             return;
         }
 
@@ -110,9 +117,12 @@ public class ZombieShootout extends Module {
             }
         }
 
-        if (targetAimPos == null) return;
+        if (targetAimPos == null) {
+            RotationManager.clearRotationTarget(this);
+            return;
+        }
 
-        smoothAimAt(targetAimPos, event);
+        smoothAimAt(targetAimPos);
 
         if (dartSlot < 0) return;
         if (shotCooldown > 0) return;
@@ -133,6 +143,7 @@ public class ZombieShootout extends Module {
 
     @Override
     public void onDisable() {
+        RotationManager.clearRotationTarget(this);
         dartSlot = -1;
         currentTarget = null;
         targetAimPos = null;
@@ -280,31 +291,20 @@ public class ZombieShootout extends Module {
         return null;
     }
 
-    private void smoothAimAt(Vec3 targetPos, RenderEvent.Render3DEvent event) {
+    private void smoothAimAt(Vec3 targetPos) {
         Vec3 eyePos = mc.player.getEyePosition();
-        double dx = targetPos.x - eyePos.x;
-        double dy = targetPos.y - eyePos.y;
-        double dz = targetPos.z - eyePos.z;
-        double hDist = Math.sqrt(dx * dx + dz * dz);
-
-        float targetYaw = (float) Math.toDegrees(Math.atan2(-dx, dz));
-        float targetPitch = (float) Math.toDegrees(Math.atan2(-dy, hDist));
-
-        float currentYaw = mc.player.getYRot();
-        float currentPitch = mc.player.getXRot();
-        float delta = event.getDelta();
-
-        float horizontalSpeedVal = (float) horizontalSpeed.getValue();
-        float verticalSpeedVal = (float) verticalSpeed.getValue();
-
-        float newYaw = RotationUtil.towardsInterpolation(currentYaw, targetYaw, horizontalSpeedVal, 50.0f, midpoint.getValue(), delta);
-        float newPitch = RotationUtil.towardsInterpolation(currentPitch, targetPitch, verticalSpeedVal, 50.0f, midpoint.getValue(), delta);
-
-        newYaw = RotationUtil.normalizeRotation(currentYaw, newYaw);
-        newPitch = RotationUtil.normalizeRotation(currentPitch, newPitch);
-
-        mc.player.setYRot(newYaw);
-        mc.player.setXRot(Mth.clamp(newPitch, -90f, 90f));
+        Rotation targetRotation = Rotation.lookingAt(targetPos, eyePos);
+        InterpolationAngleSmooth smooth = new InterpolationAngleSmooth(
+                horizontalSpeed.getValue() / 100.0f,
+                verticalSpeed.getValue() / 100.0f,
+                0.5f,
+                midpoint.getValue()
+        );
+        RotationTarget target = new RotationTarget(targetRotation, smooth, movementCorrection.getValue())
+                .withTicksUntilReset(2)
+                .withResetThreshold(2.0f)
+                .withTolerance(0.5f);
+        RotationManager.setRotationTarget(target, 90, this);
     }
 
     private boolean isOnTarget(Vec3 targetPos) {
@@ -317,8 +317,9 @@ public class ZombieShootout extends Module {
         float targetYaw = (float) Math.toDegrees(Math.atan2(-dx, dz));
         float targetPitch = (float) Math.toDegrees(Math.atan2(-dy, hDist));
 
-        float yawDiff = Math.abs(Mth.wrapDegrees(mc.player.getYRot() - targetYaw));
-        float pitchDiff = Math.abs(Mth.wrapDegrees(mc.player.getXRot() - targetPitch));
+        Rotation current = RotationManager.getEffectiveRotation();
+        float yawDiff = Math.abs(Mth.wrapDegrees(current.getYaw() - targetYaw));
+        float pitchDiff = Math.abs(Mth.wrapDegrees(current.getPitch() - targetPitch));
 
         return yawDiff < aimThreshold.getValue() && pitchDiff < aimThreshold.getValue();
     }
