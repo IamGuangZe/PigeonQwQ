@@ -9,6 +9,7 @@ import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -28,6 +29,7 @@ import owo.pigeon.modules.impl.player.FastPlace;
 import owo.pigeon.modules.impl.player.GhostHand;
 import owo.pigeon.modules.impl.render.FreeLook;
 import owo.pigeon.utils.ModuleUtil;
+import owo.pigeon.utils.rotation.RotationManager;
 
 import static owo.pigeon.Pigeon.mc;
 
@@ -46,6 +48,7 @@ public class MixinMinecraft {
     @Inject(method = "tick", at = @At("HEAD"))
     private void onClientTickPre(CallbackInfo ci) {
         Pigeon.EVENT_BUS.post(new ClientTickEvent.Pre()).now();
+        RotationManager.update();
     }
 
     @Inject(method = "tick", at = @At("RETURN"))
@@ -122,5 +125,14 @@ public class MixinMinecraft {
             mc.hitResult = entityHit;
             mc.crosshairPickEntity = entityHit.getEntity();
         }
+    }
+
+    @Inject(method = "pick", at = @At("RETURN"))
+    private void onRotationPickTail(float tickProgress, CallbackInfo ci) {
+        if (!RotationManager.hasRotation()) return;
+        if (ModuleUtil.isEnable(FreeLook.class) && ModuleUtil.getModule(FreeLook.class).freelooking) return;
+        HitResult rotated = RotationManager.raycastHitResult(tickProgress, mc.hitResult);
+        mc.hitResult = rotated;
+        mc.crosshairPickEntity = rotated instanceof EntityHitResult entityHit ? entityHit.getEntity() : null;
     }
 }

@@ -21,6 +21,7 @@ import owo.pigeon.utils.export.ExportManager;
 import owo.pigeon.utils.hypixel.BanTracker;
 import owo.pigeon.utils.hypixel.HypixelStateCache;
 import owo.pigeon.utils.player.InstantUse;
+import owo.pigeon.utils.rotation.RotationManager;
 
 public class Pigeon implements ModInitializer {
 
@@ -46,6 +47,7 @@ public class Pigeon implements ModInitializer {
         EVENT_BUS.subscribe(ExportManager.INSTANCE);
         EVENT_BUS.subscribe(InstantUse.INSTANCE);
         EVENT_BUS.subscribe(HypixelStateCache.INSTANCE);
+        EVENT_BUS.subscribe(RotationManager.INSTANCE);
 
         moduleManager = new ModuleManager();
         moduleManager.init();

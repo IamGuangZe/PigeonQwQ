@@ -19,11 +19,12 @@ import owo.pigeon.event.events.RenderEvent;
 import owo.pigeon.modules.Category;
 import owo.pigeon.modules.Module;
 import owo.pigeon.settings.*;
-import owo.pigeon.utils.KeybindUtil;
 import owo.pigeon.utils.WorldUtil;
+import owo.pigeon.utils.block.MiningUtil;
 import owo.pigeon.utils.chat.ChatUtil;
 import owo.pigeon.utils.player.RotationUtil;
 import owo.pigeon.utils.render.RenderUtil;
+import owo.pigeon.utils.rotation.*;
 
 import java.awt.*;
 import java.util.*;
@@ -32,12 +33,12 @@ import java.util.List;
 import static owo.pigeon.Pigeon.isDebug;
 import static owo.pigeon.Pigeon.mc;
 
-public class LegitNuker extends Module {
-    public LegitNuker() {
-        super("LegitNuker", Category.MINING);
+public class Nuker extends Module {
+    public Nuker() {
+        super("Nuker", Category.MINING);
     }
 
-    // 该模块全部代码由 GLM-5-Turbo 模型完成
+    // 该模块全部代码由 GLM-5-Turbo & DeepSeek-V4.1-Flash-1214 模型完成
 
     public enum MithrilSort {
         NONE, HARDNESS_ASC, HARDNESS_DESC
@@ -45,13 +46,13 @@ public class LegitNuker extends Module {
 
     public EnableSetting stopInGui = setting("stop-in-gui", true, v -> true);
     public EnableSetting mineBelowFeet = setting("mine-below-feet", true, v -> true);
-    public EnableSetting keepPress = setting("keep-press", false, v -> true);
     public IntSetting switchDelay = setting("switch-delay", 1, 0, 20, "ticks", v -> true);
     public FloatSetting boxInset = setting("box-inset", 0.1f, 0.0f, 0.2f, v -> true);
     public IntSetting timeout = setting("timeout", 5, 1, 60, "s", v -> true);
     public ExpandSetting rotation = setting("rotation", v -> true);
     public IntSetting horizontalSpeed = setting("horizontal-speed", 45, 1, 100, "%", v -> rotation.getValue());
     public IntSetting verticalSpeed = setting("vertical-speed", 30, 1, 100, "%", v -> rotation.getValue());
+    public ModeSetting<MovementCorrection> movementCorrection = setting("movement-correction", MovementCorrection.SILENT, v -> rotation.getValue());
     public ExpandSetting blockPresets = setting("block-presets", v -> true);
     public EnableSetting mithril = setting("mithril", true, v -> blockPresets.getValue());
     public EnableSetting titanium = setting("titanium", true, v -> blockPresets.getValue());
@@ -96,102 +97,87 @@ public class LegitNuker extends Module {
     private int mineCounter = 0;
 
     @Handler
-    public void onTick(ClientTickEvent event) {
+    public void onTick(ClientTickEvent.Pre event) {
         if (WorldUtil.nullCheck()) return;
 
-        if (event instanceof ClientTickEvent.Pre) {
-            if (stopInGui.getValue() && mc.gui.screen() instanceof AbstractContainerScreen) {
+        if (stopInGui.getValue() && mc.gui.screen() instanceof AbstractContainerScreen) {
+            currentTarget = null;
+            aimPoint = null;
+            failedAimPoints.clear();
+            RotationManager.clearRotationTarget(this);
+            MiningUtil.stopBreaking();
+            return;
+        }
+
+        cleanupIgnoredPositions();
+
+        if (miningStartTarget != null) {
+            if (!isTargetBlock(mc.level.getBlockState(miningStartTarget))) {
+                mineCounter++;
+                evictStaleIgnored();
+                timeoutTimer = 0;
+                miningStartTarget = null;
                 currentTarget = null;
-                aimPoint = null;
-                failedAimPoints.clear();
-                if (!keepPress.getValue()) KeybindUtil.resetPressed(mc.options.keyAttack);
-                return;
-            }
-
-            cleanupIgnoredPositions();
-
-            if (miningStartTarget != null) {
-                if (!isTargetBlock(mc.level.getBlockState(miningStartTarget))) {
-                    mineCounter++;
-                    evictStaleIgnored();
+            } else {
+                timeoutTimer++;
+                if (timeoutTimer > timeout.getValue() * 20) {
+                    ChatUtil.sendDebugMessage("Nuker",
+                            String.format("Timeout reached for %s, skipping...",
+                                    miningStartTarget.toShortString()));
+                    ignoredPositions.put(miningStartTarget, mineCounter);
                     timeoutTimer = 0;
                     miningStartTarget = null;
                     currentTarget = null;
-                } else {
-                    timeoutTimer++;
-                    if (timeoutTimer > timeout.getValue() * 20) {
-                        ChatUtil.sendDebugMessage("LegitNuker",
-                                String.format("Timeout reached for %s, skipping...",
-                                        miningStartTarget.toShortString()));
-                        ignoredPositions.put(miningStartTarget, mineCounter);
-                        timeoutTimer = 0;
-                        miningStartTarget = null;
-                        currentTarget = null;
-                        wasTarget = null;
-                        aimPoint = null;
-                        failedAimPoints.clear();
-                        switchDelayCounter = 0;
-                        if (!keepPress.getValue()) KeybindUtil.resetPressed(mc.options.keyAttack);
-                    }
+                    wasTarget = null;
+                    aimPoint = null;
+                    failedAimPoints.clear();
+                    switchDelayCounter = 0;
+                    MiningUtil.stopBreaking();
                 }
-            }
-
-            if (currentTarget == null) {
-                currentTarget = lookupTarget();
-            }
-
-            if (currentTarget == null) {
-                wasTarget = null;
-                aimPoint = null;
-                failedAimPoints.clear();
-                if (!keepPress.getValue()) KeybindUtil.resetPressed(mc.options.keyAttack);
-                return;
-            }
-
-            if (!currentTarget.equals(miningStartTarget)) {
-                timeoutTimer = 0;
-                miningStartTarget = currentTarget;
             }
         }
 
-        if (event instanceof ClientTickEvent.Post) {
-            if (keepPress.getValue()) {
-                if (currentTarget != null) {
-                    KeybindUtil.setPressed(mc.options.keyAttack, true);
-                    wasTarget = currentTarget;
-                } else {
-                    KeybindUtil.resetPressed(mc.options.keyAttack);
-                }
-                return;
-            }
-
-            if (currentTarget == null) return;
-
-            if (wasTarget != null && !currentTarget.equals(wasTarget)) {
-                if (switchDelayCounter < switchDelay.getValue()) {
-                    switchDelayCounter++;
-                    KeybindUtil.resetPressed(mc.options.keyAttack);
-                    return;
-                }
-            }
-            switchDelayCounter = 0;
-
-            double reach = getReachDistance();
-            HitResult hitResult = mc.player.pick(reach, 1.0f, false);
-            if (hitResult.getType() != HitResult.Type.BLOCK) {
-                KeybindUtil.resetPressed(mc.options.keyAttack);
-                return;
-            }
-
-            BlockHitResult blockHit = (BlockHitResult) hitResult;
-            if (!blockHit.getBlockPos().equals(currentTarget)) {
-                KeybindUtil.resetPressed(mc.options.keyAttack);
-                return;
-            }
-
-            KeybindUtil.setPressed(mc.options.keyAttack, true);
-            wasTarget = currentTarget;
+        if (currentTarget == null) {
+            currentTarget = lookupTarget();
         }
+
+        if (currentTarget == null) {
+            wasTarget = null;
+            aimPoint = null;
+            failedAimPoints.clear();
+            RotationManager.clearRotationTarget(this);
+            MiningUtil.stopBreaking();
+            return;
+        }
+
+        if (rotation.getValue()) {
+            rotateToward(currentTarget);
+        }
+
+        if (!currentTarget.equals(miningStartTarget)) {
+            timeoutTimer = 0;
+            miningStartTarget = currentTarget;
+        }
+
+        if (wasTarget != null && !currentTarget.equals(wasTarget)) {
+            if (switchDelayCounter < switchDelay.getValue()) {
+                switchDelayCounter++;
+                MiningUtil.stopBreaking();
+                return;
+            }
+        }
+        switchDelayCounter = 0;
+
+        Rotation rotation = RotationManager.getCurrentRotation() != null
+                ? RotationManager.getCurrentRotation()
+                : Rotation.fromPlayer(mc.player);
+        BlockHitResult blockHit = MiningUtil.raytraceBlock(getReachDistance() + 1.0, rotation, currentTarget);
+        if (blockHit == null || !blockHit.getBlockPos().equals(currentTarget)) {
+            return;
+        }
+
+        MiningUtil.doBreak(blockHit);
+        wasTarget = currentTarget;
     }
 
     @Handler
@@ -219,11 +205,11 @@ public class LegitNuker extends Module {
             }
         }
 
-        rotateToward(currentTarget, event.getDelta());
     }
 
     @Override
     public void onDisable() {
+        RotationManager.clearRotationTarget(this);
         currentTarget = null;
         wasTarget = null;
         aimPoint = null;
@@ -233,9 +219,6 @@ public class LegitNuker extends Module {
         miningStartTarget = null;
         mineCounter = 0;
         ignoredPositions.clear();
-        if (mc.options != null) {
-            KeybindUtil.resetPressed(mc.options.keyAttack);
-        }
     }
 
     private void cleanupIgnoredPositions() {
@@ -305,8 +288,9 @@ public class LegitNuker extends Module {
         boolean hasMithril = mithril.getValue();
         boolean mithrilSortActive = hasMithril && mithrilSort.getValue() != MithrilSort.NONE;
         Vec3 eyes = mc.player.getEyePosition();
-        float currentYaw = mc.player.getYRot();
-        float currentPitch = mc.player.getXRot();
+        Rotation current = RotationManager.getEffectiveRotation();
+        float currentYaw = current.getYaw();
+        float currentPitch = current.getPitch();
 
         Map<BlockPos, Float> rotDiffs = new HashMap<>(candidates.size());
         Map<BlockPos, Block> typeCache = new HashMap<>(candidates.size());
@@ -484,7 +468,7 @@ public class LegitNuker extends Module {
         if (hitResult.getType() == HitResult.Type.MISS) return true;
         boolean pass = hitResult.getBlockPos().equals(expectedBlock);
         if (!pass) {
-            ChatUtil.sendDebugMessage("LegitNuker",
+            ChatUtil.sendDebugMessage("Nuker",
                     String.format("occluded: expect %s hit %s",
                             expectedBlock.toShortString(), hitResult.getBlockPos().toShortString()));
         }
@@ -507,8 +491,9 @@ public class LegitNuker extends Module {
         if (shape.isEmpty()) return null;
 
         double reach = getReachDistance();
-        float currentYaw = mc.player.getYRot();
-        float currentPitch = mc.player.getXRot();
+        Rotation current = RotationManager.getEffectiveRotation();
+        float currentYaw = current.getYaw();
+        float currentPitch = current.getPitch();
 
         Vec3 bestVisible = null;
         float bestVisibleDiff = Float.MAX_VALUE;
@@ -614,20 +599,20 @@ public class LegitNuker extends Module {
         if (bestVisible == null) {
             bestVisible = findEdgeVisiblePoint(eyes, pos, state, reach, currentYaw, currentPitch);
             if (bestVisible != null) {
-                ChatUtil.sendDebugMessage("LegitNuker", "fallback: edge visible point");
+                ChatUtil.sendDebugMessage("Nuker", "fallback: edge visible point");
             }
         }
 
         Vec3 result = bestVisible;
         if (result != null) {
-            ChatUtil.sendDebugMessage("LegitNuker",
+            ChatUtil.sendDebugMessage("Nuker",
                     String.format("aim: %.2f %.2f %.2f (vis)", result.x, result.y, result.z));
         } else if (bestInvisible != null) {
             result = bestInvisible;
-            ChatUtil.sendDebugMessage("LegitNuker",
+            ChatUtil.sendDebugMessage("Nuker",
                     String.format("aim: %.2f %.2f %.2f (invis-fallback)", result.x, result.y, result.z));
         } else {
-            ChatUtil.sendDebugMessage("LegitNuker", String.format("aim: NONE for %s", pos.toShortString()));
+            ChatUtil.sendDebugMessage("Nuker", String.format("aim: NONE for %s", pos.toShortString()));
         }
         return result;
     }
@@ -696,32 +681,23 @@ public class LegitNuker extends Module {
         return yawDiff + pitchDiff;
     }
 
-    private void rotateToward(BlockPos pos, float delta) {
+    private void rotateToward(BlockPos pos) {
         Vec3 eyes = mc.player.getEyePosition();
         BlockState state = mc.level.getBlockState(pos);
 
         Vec3 aimTarget = findBestAimPoint(eyes, pos, state);
-        if (aimTarget == null) return;
+        if (aimTarget == null) {
+            RotationManager.clearRotationTarget(this);
+            return;
+        }
         aimPoint = aimTarget;
 
-        Vec3 diff = aimTarget.subtract(eyes);
-
-        float targetYaw = (float) Math.toDegrees(Math.atan2(-diff.x, diff.z));
-        double hDist = Math.sqrt(diff.x * diff.x + diff.z * diff.z);
-        float targetPitch = (float) Math.toDegrees(Math.atan2(-diff.y, hDist));
-
-        float currentYaw = mc.player.getYRot();
-        float currentPitch = mc.player.getXRot();
-
-        float hSpeed = (float) horizontalSpeed.getValue();
-        float vSpeed = (float) verticalSpeed.getValue();
-        float newYaw = RotationUtil.towardsLinear(currentYaw, targetYaw, hSpeed, delta);
-        float newPitch = RotationUtil.towardsLinear(currentPitch, targetPitch, vSpeed, delta);
-
-        newYaw = RotationUtil.normalizeRotation(currentYaw, newYaw);
-        newPitch = RotationUtil.normalizeRotation(currentPitch, newPitch);
-
-        mc.player.setYRot(newYaw);
-        mc.player.setXRot(Mth.clamp(newPitch, -90f, 90f));
+        Rotation targetRotation = Rotation.lookingAt(aimTarget, eyes);
+        LinearAngleSmooth smooth = new LinearAngleSmooth(horizontalSpeed.getValue() * 0.6f, verticalSpeed.getValue() * 0.6f);
+        RotationTarget target = new RotationTarget(targetRotation, smooth, movementCorrection.getValue())
+                .withTicksUntilReset(2)
+                .withResetThreshold(2.0f)
+                .withTolerance(0.5f);
+        RotationManager.setRotationTarget(target, 90, this);
     }
 }

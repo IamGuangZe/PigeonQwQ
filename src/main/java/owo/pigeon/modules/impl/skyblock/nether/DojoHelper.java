@@ -23,13 +23,18 @@ import owo.pigeon.modules.Category;
 import owo.pigeon.modules.Module;
 import owo.pigeon.settings.EnableSetting;
 import owo.pigeon.settings.IntSetting;
+import owo.pigeon.settings.ModeSetting;
 import owo.pigeon.utils.KeybindUtil;
 import owo.pigeon.utils.WorldUtil;
 import owo.pigeon.utils.chat.ChatUtil;
 import owo.pigeon.utils.hypixel.skyblock.DojoUtil;
 import owo.pigeon.utils.player.PlayerUtil;
-import owo.pigeon.utils.player.RotationUtil;
 import owo.pigeon.utils.render.RenderUtil;
+import owo.pigeon.utils.rotation.LinearAngleSmooth;
+import owo.pigeon.utils.rotation.MovementCorrection;
+import owo.pigeon.utils.rotation.Rotation;
+import owo.pigeon.utils.rotation.RotationManager;
+import owo.pigeon.utils.rotation.RotationTarget;
 import owo.pigeon.utils.world.ServerUtil;
 
 import java.util.*;
@@ -47,6 +52,7 @@ public class DojoHelper extends Module {
     public EnableSetting discipline = setting("discipline", true, v -> true);
     public EnableSetting control = setting("control", true, v -> true);
     public IntSetting pingOffset = setting("ping-offset", 0, 0, 500, "ms", v -> true);
+    public ModeSetting<MovementCorrection> movementCorrection = setting("movement-correction", MovementCorrection.CHANGE_LOOK, v -> true);
 
     private static final int BLOCK_LIFE_TIME = 6550;
     private static final float H_SPEED = 45.0f;
@@ -234,7 +240,7 @@ public class DojoHelper extends Module {
             float targetYaw = (float) Math.toDegrees(Math.atan2(-diffX, diffZ));
             float targetPitch = calculateBallisticPitch(eyes, target, getArrowVelocity());
 
-            applyRotation(targetYaw, targetPitch, event.getDelta());
+            requestRotation(targetYaw, targetPitch);
         }
     }
 
@@ -267,7 +273,7 @@ public class DojoHelper extends Module {
         float targetYaw = (float) Math.toDegrees(Math.atan2(-diffX, diffZ));
         float targetPitch = (float) Math.toDegrees(Math.atan2(-diffY, hDist));
 
-        applyRotation(targetYaw, targetPitch, event.getDelta());
+        requestRotation(targetYaw, targetPitch);
     }
 
     private Vec3 getControlAimPos(float tickDelta) {
@@ -369,18 +375,14 @@ public class DojoHelper extends Module {
         controlTickCounter = 0;
     }
 
-    private void applyRotation(float targetYaw, float targetPitch, float delta) {
-        float currentYaw = mc.player.getYRot();
-        float currentPitch = mc.player.getXRot();
-
-        float newYaw = RotationUtil.towardsLinear(currentYaw, targetYaw, H_SPEED, delta);
-        float newPitch = RotationUtil.towardsLinear(currentPitch, targetPitch, V_SPEED, delta);
-
-        newYaw = RotationUtil.normalizeRotation(currentYaw, newYaw);
-        newPitch = RotationUtil.normalizeRotation(currentPitch, newPitch);
-
-        mc.player.setYRot(newYaw);
-        mc.player.setXRot(Mth.clamp(newPitch, -90f, 90f));
+    private void requestRotation(float targetYaw, float targetPitch) {
+        Rotation targetRotation = new Rotation(targetYaw, targetPitch);
+        LinearAngleSmooth smooth = new LinearAngleSmooth(H_SPEED * 0.6f, V_SPEED * 0.6f);
+        RotationTarget target = new RotationTarget(targetRotation, smooth, movementCorrection.getValue())
+                .withTicksUntilReset(2)
+                .withResetThreshold(2.0f)
+                .withTolerance(0.5f);
+        RotationManager.setRotationTarget(target, 90, this);
     }
 
     private float calculateBallisticPitch(Vec3 eyes, Vec3 target, double velocity) {
@@ -463,6 +465,7 @@ public class DojoHelper extends Module {
 
     @Override
     public void onDisable() {
+        RotationManager.clearRotationTarget(this);
         limeWoolBlocks.clear();
         blockOrder.clear();
         endTimes.clear();

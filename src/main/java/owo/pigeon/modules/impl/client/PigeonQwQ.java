@@ -12,7 +12,12 @@ public class PigeonQwQ extends Module {
         super("PigeonQwQ", Category.CLIENT);
     }
 
+    public enum ThirdPersonRotation {
+        BOTH, HEAD, BODY, OFF
+    }
+
     public ModeSetting<ColorUtil.Theme> theme = setting("theme", ColorUtil.Theme.NORMAL, v -> true);
+    public ModeSetting<ThirdPersonRotation> thirdPersonRotation = setting("third-person-rotation", ThirdPersonRotation.BOTH, v -> true);
     public CharSetting commandPrefix = setting("command-prefix", '>', v -> true);
     public EnableSetting commandBorder = setting("command-border", true, v -> true);
     public EnableSetting debug = setting("debug", false, v -> true);

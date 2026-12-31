@@ -1,16 +1,18 @@
 package owo.pigeon.modules.impl.movement;
 
 import net.engio.mbassy.listener.Handler;
-import net.minecraft.core.BlockPos;
 import net.minecraft.world.item.BlockItem;
 import owo.pigeon.event.events.ClientTickEvent;
 import owo.pigeon.modules.Category;
 import owo.pigeon.modules.Module;
 import owo.pigeon.settings.EnableSetting;
+import owo.pigeon.settings.FloatSetting;
 import owo.pigeon.settings.IntSetting;
 import owo.pigeon.utils.KeybindUtil;
 import owo.pigeon.utils.RandomUtil;
 import owo.pigeon.utils.WorldUtil;
+import owo.pigeon.utils.movement.PlayerPositionPredictor;
+import owo.pigeon.utils.rotation.RotationManager;
 
 import static owo.pigeon.Pigeon.mc;
 
@@ -27,6 +29,7 @@ public class Eagle extends Module {
     public final EnableSetting jumpCheck = setting("jump-check", true, v -> true);
     public final EnableSetting pitchCheck = setting("pitch-check", true, v -> true);
     public final EnableSetting blocksOnly = setting("blocks-only", true, v -> true);
+    public final FloatSetting edgeDistance = setting("edge-distance", 0.2f, 0.01f, 1.3f, v -> true);
 
     private int sneakDelay = 0;
 
@@ -56,7 +59,7 @@ public class Eagle extends Module {
             return false;
         } else if (jumpCheck.getValue() && KeybindUtil.isPressed(mc.options.keyJump)) {
             return false;
-        } else if (pitchCheck.getValue() && mc.player.getXRot() < 67.0F) {
+        } else if (pitchCheck.getValue() && RotationManager.getEffectiveRotation().getPitch() < 67.0F) {
             return false;
         } else {
             return !blocksOnly.getValue() || mc.player.getMainHandItem().getItem() instanceof BlockItem;
@@ -64,8 +67,8 @@ public class Eagle extends Module {
     }
 
     private boolean isAtEdge() {
-        BlockPos pos = BlockPos.containing(mc.player.getX(), mc.player.getY() - 1, mc.player.getZ());
-        return mc.player.onGround() && mc.level.getBlockState(pos).isAir();
+        if (!mc.player.onGround()) return false;
+        return PlayerPositionPredictor.isCloseToEdge(Math.max(edgeDistance.getValue(), 0.01f));
     }
 
     @Override
