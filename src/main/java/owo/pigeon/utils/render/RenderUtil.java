@@ -242,6 +242,7 @@ public class RenderUtil {
     }
 
     public static void drawBox(PoseStack stack, AABB box, Color c, double lineWidth) {
+        if (box.getXsize() <= 0.0 || box.getYsize() <= 0.0 || box.getZsize() <= 0.0 || box.hasNaN()) return;
         float minX = (float) (box.minX - mc.getEntityRenderDispatcher().camera.position().x());
         float minY = (float) (box.minY - mc.getEntityRenderDispatcher().camera.position().y());
         float minZ = (float) (box.minZ - mc.getEntityRenderDispatcher().camera.position().z());
@@ -301,6 +302,7 @@ public class RenderUtil {
     }
 
     public static void drawBoxFilled(PoseStack stack, AABB box, Color c) {
+        if (box.getXsize() <= 0.0 || box.getYsize() <= 0.0 || box.getZsize() <= 0.0 || box.hasNaN()) return;
         float minX = (float) (box.minX - mc.getEntityRenderDispatcher().camera.position().x());
         float minY = (float) (box.minY - mc.getEntityRenderDispatcher().camera.position().y());
         float minZ = (float) (box.minZ - mc.getEntityRenderDispatcher().camera.position().z());
