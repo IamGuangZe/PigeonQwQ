@@ -90,12 +90,12 @@ public final class RotationManager {
 
     public static boolean shouldCorrectMovement() {
         RotationTarget target = getActiveTarget();
-        return currentRotation != null && target != null && target.getMovementCorrection() != MovementCorrection.OFF;
+        return currentRotation != null && target != null;
     }
 
     public static MovementCorrection getMovementCorrection() {
         RotationTarget target = getActiveTarget();
-        return target == null ? MovementCorrection.OFF : target.getMovementCorrection();
+        return target == null ? null : target.getMovementCorrection();
     }
 
     public static float getMovementYaw() {
