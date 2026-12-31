@@ -23,6 +23,7 @@ import owo.pigeon.event.events.WorldChangeEvent;
 import owo.pigeon.modules.impl.client.PigeonQwQ;
 import owo.pigeon.modules.impl.render.FreeLook;
 import owo.pigeon.utils.ModuleUtil;
+import owo.pigeon.utils.WorldUtil;
 import owo.pigeon.utils.player.RotationUtil;
 
 import java.util.Objects;
@@ -47,12 +48,13 @@ public final class RotationManager {
     private static Rotation lastModelRotation;
     private static volatile Rotation actualServerRotation = Rotation.ZERO;
     private static volatile Rotation theoreticalServerRotation = Rotation.ZERO;
+    private static volatile float lastSentYaw = Float.NaN;
 
     private RotationManager() {
     }
 
     public static boolean hasPlayer() {
-        return mc.player != null && mc.level != null;
+        return !WorldUtil.nullCheck();
     }
 
     public static Rotation getCurrentRotation() {
@@ -138,6 +140,13 @@ public final class RotationManager {
         lastModelRotation = null;
         actualServerRotation = Rotation.ZERO;
         theoreticalServerRotation = Rotation.ZERO;
+        lastSentYaw = Float.NaN;
+    }
+
+    public static float continuousYaw(float yaw) {
+        float last = lastSentYaw;
+        if (Float.isNaN(last)) return yaw;
+        return yaw + 360.0f * Math.round((last - yaw) / 360.0f);
     }
 
     public static void update() {
@@ -188,7 +197,7 @@ public final class RotationManager {
     }
 
     public static boolean isRotatingAllowed(RotationTarget target) {
-        if (mc.player == null || mc.level == null) return false;
+        if (WorldUtil.nullCheck()) return false;
         return !target.isConsiderInventory() || mc.gui.screen() == null;
     }
 
@@ -284,10 +293,13 @@ public final class RotationManager {
     @Handler
     public void onPacketSend(PacketEvent.SendPacketEvent event) {
         if (event.getPacket() instanceof ServerboundMovePlayerPacket packet && packet.hasRotation()) {
-            Rotation rotation = normalizeRotation(packet.getYRot(0.0f), packet.getXRot(0.0f));
+            float yaw = packet.getYRot(0.0f);
+            lastSentYaw = yaw;
+            Rotation rotation = normalizeRotation(yaw, packet.getXRot(0.0f));
             actualServerRotation = rotation;
             theoreticalServerRotation = rotation;
         } else if (event.getPacket() instanceof ServerboundUseItemPacket packet) {
+            lastSentYaw = packet.yRot();
             Rotation rotation = normalizeRotation(packet.yRot(), packet.xRot());
             actualServerRotation = rotation;
             theoreticalServerRotation = rotation;

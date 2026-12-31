@@ -12,7 +12,8 @@ public class MixinLocalPlayer {
     @ModifyExpressionValue(method = {"sendPosition", "tick"}, at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;getYRot()F"))
     private float onGetYRot(float original) {
         Rotation rotation = RotationManager.getCurrentRotation();
-        return rotation == null ? original : rotation.getYaw();
+        float yaw = rotation == null ? original : rotation.getYaw();
+        return RotationManager.continuousYaw(yaw);
     }
 
     @ModifyExpressionValue(method = {"sendPosition", "tick"}, at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;getXRot()F"))

@@ -67,7 +67,7 @@ public class ZombieShootout extends Module {
     public IntSetting sampleInterval = setting("sample-interval", 6, 1, 10, "ticks", v -> true);
     public IntSetting shotInterval = setting("shot-interval", 10, 1, 20, "ticks", v -> true);
     public EnableSetting assumeHit = setting("assume-hit", false, v -> true);
-    public ModeSetting<MovementCorrection> movementCorrection = setting("movement-correction", MovementCorrection.SILENT, v -> true);
+    public ModeSetting<MovementCorrection> movementCorrection = setting("movement-correction", MovementCorrection.CHANGE_LOOK, v -> true);
 
     private int dartSlot = -1;
     private Object currentTarget;

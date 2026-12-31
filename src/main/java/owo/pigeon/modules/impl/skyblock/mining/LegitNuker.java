@@ -101,93 +101,87 @@ public class LegitNuker extends Module {
     private int mineCounter = 0;
 
     @Handler
-    public void onTick(ClientTickEvent event) {
+    public void onTick(ClientTickEvent.Pre event) {
         if (WorldUtil.nullCheck()) return;
 
-        if (event instanceof ClientTickEvent.Pre) {
-            if (stopInGui.getValue() && mc.gui.screen() instanceof AbstractContainerScreen) {
+        if (stopInGui.getValue() && mc.gui.screen() instanceof AbstractContainerScreen) {
+            currentTarget = null;
+            aimPoint = null;
+            failedAimPoints.clear();
+            RotationManager.clearRotationTarget(this);
+            MiningUtil.stopBreaking();
+            return;
+        }
+
+        cleanupIgnoredPositions();
+
+        if (miningStartTarget != null) {
+            if (!isTargetBlock(mc.level.getBlockState(miningStartTarget))) {
+                mineCounter++;
+                evictStaleIgnored();
+                timeoutTimer = 0;
+                miningStartTarget = null;
                 currentTarget = null;
-                aimPoint = null;
-                failedAimPoints.clear();
-                RotationManager.clearRotationTarget(this);
-                MiningUtil.stopBreaking();
-                return;
-            }
-
-            cleanupIgnoredPositions();
-
-            if (miningStartTarget != null) {
-                if (!isTargetBlock(mc.level.getBlockState(miningStartTarget))) {
-                    mineCounter++;
-                    evictStaleIgnored();
+            } else {
+                timeoutTimer++;
+                if (timeoutTimer > timeout.getValue() * 20) {
+                    ChatUtil.sendDebugMessage("LegitNuker",
+                            String.format("Timeout reached for %s, skipping...",
+                                    miningStartTarget.toShortString()));
+                    ignoredPositions.put(miningStartTarget, mineCounter);
                     timeoutTimer = 0;
                     miningStartTarget = null;
                     currentTarget = null;
-                } else {
-                    timeoutTimer++;
-                    if (timeoutTimer > timeout.getValue() * 20) {
-                        ChatUtil.sendDebugMessage("LegitNuker",
-                                String.format("Timeout reached for %s, skipping...",
-                                        miningStartTarget.toShortString()));
-                        ignoredPositions.put(miningStartTarget, mineCounter);
-                        timeoutTimer = 0;
-                        miningStartTarget = null;
-                        currentTarget = null;
-                        wasTarget = null;
-                        aimPoint = null;
-                        failedAimPoints.clear();
-                        switchDelayCounter = 0;
-                        MiningUtil.stopBreaking();
-                    }
+                    wasTarget = null;
+                    aimPoint = null;
+                    failedAimPoints.clear();
+                    switchDelayCounter = 0;
+                    MiningUtil.stopBreaking();
                 }
             }
+        }
 
-            if (currentTarget == null) {
-                currentTarget = lookupTarget();
-            }
+        if (currentTarget == null) {
+            currentTarget = lookupTarget();
+        }
 
-            if (currentTarget == null) {
-                wasTarget = null;
-                aimPoint = null;
-                failedAimPoints.clear();
-                RotationManager.clearRotationTarget(this);
+        if (currentTarget == null) {
+            wasTarget = null;
+            aimPoint = null;
+            failedAimPoints.clear();
+            RotationManager.clearRotationTarget(this);
+            MiningUtil.stopBreaking();
+            return;
+        }
+
+        if (rotation.getValue()) {
+            rotateToward(currentTarget);
+        }
+
+        if (!currentTarget.equals(miningStartTarget)) {
+            timeoutTimer = 0;
+            miningStartTarget = currentTarget;
+        }
+
+        if (wasTarget != null && !currentTarget.equals(wasTarget)) {
+            if (switchDelayCounter < switchDelay.getValue()) {
+                switchDelayCounter++;
                 MiningUtil.stopBreaking();
                 return;
             }
+        }
+        switchDelayCounter = 0;
 
-            if (rotation.getValue()) {
-                rotateToward(currentTarget);
-            }
-
-            if (!currentTarget.equals(miningStartTarget)) {
-                timeoutTimer = 0;
-                miningStartTarget = currentTarget;
-            }
+        Rotation rotation = RotationManager.getCurrentRotation() != null
+                ? RotationManager.getCurrentRotation()
+                : Rotation.fromPlayer(mc.player);
+        BlockHitResult blockHit = MiningUtil.raytraceBlock(getReachDistance() + 1.0, rotation, currentTarget);
+        if (blockHit == null || !blockHit.getBlockPos().equals(currentTarget)) {
+            return;
         }
 
-        if (event instanceof ClientTickEvent.Post) {
-            if (currentTarget == null) return;
-
-            if (wasTarget != null && !currentTarget.equals(wasTarget)) {
-                if (switchDelayCounter < switchDelay.getValue()) {
-                    switchDelayCounter++;
-                    MiningUtil.stopBreaking();
-                    return;
-                }
-            }
-            switchDelayCounter = 0;
-
-            Rotation rotation = RotationManager.getCurrentRotation() != null
-                    ? RotationManager.getCurrentRotation()
-                    : Rotation.fromPlayer(mc.player);
-            BlockHitResult blockHit = MiningUtil.raytraceBlock(getReachDistance() + 1.0, rotation, currentTarget);
-            if (blockHit == null || !blockHit.getBlockPos().equals(currentTarget)) {
-                return;
-            }
-
-            MiningUtil.doBreak(blockHit);
-            wasTarget = currentTarget;
-        }
+        MiningUtil.doBreak(blockHit);
+        wasTarget = currentTarget;
     }
 
     @Handler
@@ -229,7 +223,6 @@ public class LegitNuker extends Module {
         miningStartTarget = null;
         mineCounter = 0;
         ignoredPositions.clear();
-        MiningUtil.stopBreaking();
     }
 
     private void cleanupIgnoredPositions() {

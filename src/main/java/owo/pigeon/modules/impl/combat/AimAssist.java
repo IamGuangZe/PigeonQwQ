@@ -1,6 +1,7 @@
 package owo.pigeon.modules.impl.combat;
 
 import net.engio.mbassy.listener.Handler;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
@@ -13,15 +14,16 @@ import owo.pigeon.settings.FloatSetting;
 import owo.pigeon.settings.IntSetting;
 import owo.pigeon.settings.ModeSetting;
 import owo.pigeon.utils.KeybindUtil;
+import owo.pigeon.utils.WorldUtil;
 import owo.pigeon.utils.player.PlayerUtil;
 import owo.pigeon.utils.player.RotationUtil;
 import owo.pigeon.utils.rotation.AngleSmooth;
+import owo.pigeon.utils.rotation.FrameRotation;
 import owo.pigeon.utils.rotation.InterpolationAngleSmooth;
 import owo.pigeon.utils.rotation.LinearAngleSmooth;
-import owo.pigeon.utils.rotation.MovementCorrection;
 import owo.pigeon.utils.rotation.Rotation;
+import owo.pigeon.utils.rotation.RotationDelta;
 import owo.pigeon.utils.rotation.RotationManager;
-import owo.pigeon.utils.rotation.RotationTarget;
 import owo.pigeon.utils.rotation.SigmoidAngleSmooth;
 
 import java.util.List;
@@ -61,12 +63,19 @@ public class AimAssist extends Module {
     @Override
     public void onDisable() {
         RotationManager.clearRotationTarget(this);
+        FrameRotation.clear();
     }
 
     @Handler
     public void onTickPre(ClientTickEvent.Pre event) {
+        if (WorldUtil.nullCheck()) return;
+
+        boolean playerAiming = FrameRotation.detectExternalRotation();
+        FrameRotation.completePending();
+
         if (mc.gui.screen() != null) {
             RotationManager.clearRotationTarget(this);
+            FrameRotation.clear();
             return;
         }
 
@@ -79,11 +88,13 @@ public class AimAssist extends Module {
 
         if (!attacking && lookingAtBlock) {
             RotationManager.clearRotationTarget(this);
+            FrameRotation.clear();
             return;
         }
 
         if (!attacking && System.currentTimeMillis() - lastPressTime > 350L) {
             RotationManager.clearRotationTarget(this);
+            FrameRotation.clear();
             return;
         }
 
@@ -95,6 +106,7 @@ public class AimAssist extends Module {
 
         if (targets.isEmpty()) {
             RotationManager.clearRotationTarget(this);
+            FrameRotation.clear();
             return;
         }
 
@@ -106,6 +118,7 @@ public class AimAssist extends Module {
 
         if (RotationUtil.distanceToEntity(target) <= 0.0) {
             RotationManager.clearRotationTarget(this);
+            FrameRotation.clear();
             return;
         }
 
@@ -114,13 +127,24 @@ public class AimAssist extends Module {
             targetBox = targetBox.move(target.getDeltaMovement().scale(predictTicks.getValue()));
         }
 
+        float currentYaw = mc.player.getYRot();
+        float currentPitch = mc.player.getXRot();
+
         Vec3 eyes = mc.player.getEyePosition(1.0f);
-        Rotation targetRotation = RotationUtil.getRotationToBox(targetBox, eyes);
-        RotationTarget rotationTarget = new RotationTarget(targetRotation, createSmooth(), MovementCorrection.CHANGE_LOOK)
-                .withTicksUntilReset(2)
-                .withResetThreshold(2.0f)
-                .withTolerance(1.0f);
-        RotationManager.setRotationTarget(rotationTarget, 100, this);
+        Vec3 look = Vec3.directionFromRotation(currentPitch, currentYaw);
+        double distance = targetBox.getCenter().distanceTo(eyes);
+        Vec3 sample = eyes.add(look.scale(distance));
+        Vec3 aimPoint = RotationUtil.clampVecToBox(sample, targetBox);
+
+        Rotation targetRotation = Rotation.lookingAt(aimPoint, eyes);
+        Rotation currentRotation = new Rotation(currentYaw, currentPitch, true);
+        RotationDelta delta = createSmooth().turn(currentRotation, targetRotation, false);
+
+        float assistScale = playerAiming ? 0.5f : 1.0f;
+        float deltaYaw = Mth.clamp(delta.deltaYaw() * assistScale, -25.0f, 25.0f);
+        float deltaPitch = Mth.clamp(delta.deltaPitch() * assistScale, -25.0f, 25.0f);
+
+        FrameRotation.queueDelta(deltaYaw, deltaPitch);
     }
 
     private AngleSmooth createSmooth() {
@@ -129,7 +153,7 @@ public class AimAssist extends Module {
         return switch (smoothMode.getValue()) {
             case LINEAR -> new LinearAngleSmooth(hSpeed * 0.6f, vSpeed * 0.6f);
             case SIGMOID -> new SigmoidAngleSmooth(hSpeed * 0.6f, vSpeed * 0.6f, steepness.getValue(), midpoint.getValue());
-            case INTERPOLATION -> new InterpolationAngleSmooth(hSpeed / 100.0f, vSpeed / 100.0f, directionChange.getValue() / 100.0f, midpoint.getValue());
+            case INTERPOLATION -> new InterpolationAngleSmooth(hSpeed / 100.0f, vSpeed / 100.0f, directionChange.getValue() / 100.0f, midpoint.getValue(), true);
         };
     }
 

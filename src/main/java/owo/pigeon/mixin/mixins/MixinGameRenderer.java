@@ -11,6 +11,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import owo.pigeon.modules.impl.render.ModifyCamera;
 import owo.pigeon.utils.ModuleUtil;
+import owo.pigeon.utils.rotation.FrameRotation;
 import owo.pigeon.utils.rotation.RotationManager;
 
 @Mixin(GameRenderer.class)
@@ -22,7 +23,9 @@ public abstract class MixinGameRenderer {
 
     @Inject(method = "update", at = @At("HEAD"))
     private void onUpdateChangeLook(DeltaTracker deltaTracker, CallbackInfo ci) {
-        RotationManager.applyChangeLookRotation(deltaTracker.getGameTimeDeltaPartialTick(false));
+        float partialTicks = deltaTracker.getGameTimeDeltaPartialTick(false);
+        RotationManager.applyChangeLookRotation(partialTicks);
+        FrameRotation.applyFrame(partialTicks);
     }
 
     @Inject(method = "bobHurt", at = @At("HEAD"), cancellable = true)

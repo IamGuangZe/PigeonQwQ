@@ -28,7 +28,7 @@ public abstract class MixinServerboundUseItemPacket {
     private void onInit(InteractionHand hand, int sequence, float yRot, float xRot, CallbackInfo ci) {
         Rotation rotation = RotationManager.getCurrentRotation();
         if (rotation == null) return;
-        this.yRot = rotation.getYaw();
+        this.yRot = RotationManager.continuousYaw(rotation.getYaw());
         this.xRot = rotation.getPitch();
     }
 }

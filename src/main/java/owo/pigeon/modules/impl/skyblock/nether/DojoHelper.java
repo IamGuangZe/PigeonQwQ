@@ -52,7 +52,7 @@ public class DojoHelper extends Module {
     public EnableSetting discipline = setting("discipline", true, v -> true);
     public EnableSetting control = setting("control", true, v -> true);
     public IntSetting pingOffset = setting("ping-offset", 0, 0, 500, "ms", v -> true);
-    public ModeSetting<MovementCorrection> movementCorrection = setting("movement-correction", MovementCorrection.SILENT, v -> true);
+    public ModeSetting<MovementCorrection> movementCorrection = setting("movement-correction", MovementCorrection.CHANGE_LOOK, v -> true);
 
     private static final int BLOCK_LIFE_TIME = 6550;
     private static final float H_SPEED = 45.0f;

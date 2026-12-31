@@ -6,6 +6,7 @@ import owo.pigeon.event.events.ClientTickEvent;
 import owo.pigeon.modules.Category;
 import owo.pigeon.modules.Module;
 import owo.pigeon.settings.EnableSetting;
+import owo.pigeon.settings.FloatSetting;
 import owo.pigeon.settings.IntSetting;
 import owo.pigeon.utils.KeybindUtil;
 import owo.pigeon.utils.RandomUtil;
@@ -28,7 +29,7 @@ public class Eagle extends Module {
     public final EnableSetting jumpCheck = setting("jump-check", true, v -> true);
     public final EnableSetting pitchCheck = setting("pitch-check", true, v -> true);
     public final EnableSetting blocksOnly = setting("blocks-only", true, v -> true);
-    public final IntSetting edgePredictTicks = setting("edge-predict-ticks", 1, 0, 4, "tick", v -> true);
+    public final FloatSetting edgeDistance = setting("edge-distance", 0.2f, 0.01f, 1.3f, v -> true);
 
     private int sneakDelay = 0;
 
@@ -66,10 +67,8 @@ public class Eagle extends Module {
     }
 
     private boolean isAtEdge() {
-        if (edgePredictTicks.getValue() > 0) {
-            return PlayerPositionPredictor.willBeAtEdge(edgePredictTicks.getValue());
-        }
-        return PlayerPositionPredictor.isAtEdge();
+        if (!mc.player.onGround()) return false;
+        return PlayerPositionPredictor.isCloseToEdge(Math.max(edgeDistance.getValue(), 0.01f));
     }
 
     @Override

@@ -5,12 +5,19 @@ public class InterpolationAngleSmooth extends AngleSmooth {
     private final float verticalSpeed;
     private final float directionChangeFactor;
     private final float midpoint;
+    private final boolean alwaysUseDirectionChange;
 
     public InterpolationAngleSmooth(float horizontalSpeed, float verticalSpeed, float directionChangeFactor, float midpoint) {
+        this(horizontalSpeed, verticalSpeed, directionChangeFactor, midpoint, false);
+    }
+
+    public InterpolationAngleSmooth(float horizontalSpeed, float verticalSpeed, float directionChangeFactor, float midpoint,
+                                    boolean alwaysUseDirectionChange) {
         this.horizontalSpeed = horizontalSpeed;
         this.verticalSpeed = verticalSpeed;
         this.directionChangeFactor = directionChangeFactor;
         this.midpoint = midpoint;
+        this.alwaysUseDirectionChange = alwaysUseDirectionChange;
     }
 
     @Override
@@ -19,9 +26,10 @@ public class InterpolationAngleSmooth extends AngleSmooth {
         float yawDiff = Math.abs(diff.deltaYaw());
         float pitchDiff = Math.abs(diff.deltaPitch());
 
-        float directionChange = RotationManager.getPreviousTarget() == null
-                ? 0.0f
-                : normalizeDirectionChange(currentRotation.rotationDeltaLengthTo(targetRotation)) * directionChangeFactor;
+        boolean useDirectionChange = alwaysUseDirectionChange || RotationManager.getPreviousTarget() != null;
+        float directionChange = useDirectionChange
+                ? normalizeDirectionChange(currentRotation.rotationDeltaLengthTo(targetRotation)) * directionChangeFactor
+                : 0.0f;
 
         float horizontalFactor = calculateFactor(yawDiff, Math.max(0.0f, Math.min(1.0f, horizontalSpeed)), directionChange);
         float verticalFactor = calculateFactor(pitchDiff, Math.max(0.0f, Math.min(1.0f, verticalSpeed)), directionChange);

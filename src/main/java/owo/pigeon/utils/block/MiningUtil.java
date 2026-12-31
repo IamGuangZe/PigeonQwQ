@@ -10,6 +10,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import owo.pigeon.utils.WorldUtil;
 import owo.pigeon.utils.rotation.Rotation;
 
 import static owo.pigeon.Pigeon.mc;
@@ -24,7 +25,7 @@ public final class MiningUtil {
     }
 
     public static BlockHitResult raytraceBlock(double range, Rotation rotation, BlockPos pos, BlockState state) {
-        if (mc.player == null || mc.level == null) return null;
+        if (WorldUtil.nullCheck()) return null;
         Vec3 start = mc.player.getEyePosition();
         Vec3 end = start.add(rotation.getViewVector().scale(range));
         VoxelShape shape = state.getShape(mc.level, pos, CollisionContext.of(mc.player));
