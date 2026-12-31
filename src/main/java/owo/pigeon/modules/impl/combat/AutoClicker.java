@@ -9,6 +9,7 @@ import net.minecraft.world.item.TridentItem;
 import net.minecraft.world.item.enchantment.Enchantments;
 import owo.pigeon.event.events.ClientTickEvent;
 import owo.pigeon.event.events.PacketEvent;
+import owo.pigeon.mixin.accessors.IAccessorKeyMapping;
 import owo.pigeon.mixin.accessors.IAccessorMultiPlayerGameMode;
 import owo.pigeon.modules.Category;
 import owo.pigeon.modules.Module;
@@ -37,18 +38,20 @@ public class AutoClicker extends Module {
     public IntSetting maxCPS = setting("max-cps", 18, 1, 20, v -> !vanillaDelay.getValue());
     public ExpandSetting weapon = setting("weapon", v -> true);
     public EnableSetting any = setting("any", true, v -> weapon.getValue());
-    public EnableSetting sword = setting("sword", false, v -> weapon.getValue());
-    public EnableSetting axe = setting("axe", false, v -> weapon.getValue());
-    public EnableSetting trident = setting("trident", false, v -> weapon.getValue());
-    public EnableSetting spear = setting("spear", false, v -> weapon.getValue());
-    public EnableSetting mace = setting("mace", false, v -> weapon.getValue());
-    public EnableSetting pickaxe = setting("pickaxe", false, v -> weapon.getValue());
-    public EnableSetting shovel = setting("shovel", false, v -> weapon.getValue());
-    public EnableSetting hoe = setting("hoe", false, v -> weapon.getValue());
-    public EnableSetting knockback = setting("knockback", false, v -> weapon.getValue());
-    public EnableSetting fireAspect = setting("fire-aspect", false, v -> weapon.getValue());
+    public EnableSetting hand = setting("hand", false, v -> weapon.getValue() && !any.getValue());
+    public EnableSetting sword = setting("sword", false, v -> weapon.getValue() && !any.getValue());
+    public EnableSetting axe = setting("axe", false, v -> weapon.getValue() && !any.getValue());
+    public EnableSetting trident = setting("trident", false, v -> weapon.getValue() && !any.getValue());
+    public EnableSetting spear = setting("spear", false, v -> weapon.getValue() && !any.getValue());
+    public EnableSetting mace = setting("mace", false, v -> weapon.getValue() && !any.getValue());
+    public EnableSetting pickaxe = setting("pickaxe", false, v -> weapon.getValue() && !any.getValue());
+    public EnableSetting shovel = setting("shovel", false, v -> weapon.getValue() && !any.getValue());
+    public EnableSetting hoe = setting("hoe", false, v -> weapon.getValue() && !any.getValue());
+    public EnableSetting knockback = setting("knockback", false, v -> weapon.getValue() && !any.getValue());
+    public EnableSetting fireAspect = setting("fire-aspect", false, v -> weapon.getValue() && !any.getValue());
     public EnableSetting breakBlocks = setting("break-blocks", true, v -> true);
     public EnableSetting delayOnBroken = setting("delay-on-broken", true, v -> true);
+    public EnableSetting delayOnScreenClose = setting("delay-on-screen-close", true, v -> true);
 
     private static final int CYCLE_LENGTH = 20;
     private boolean firstClick = true;
@@ -56,10 +59,39 @@ public class AutoClicker extends Module {
     private final int[] clickPlan = new int[CYCLE_LENGTH];
     private long lastClickTime = 0;
     private long lastFinishBreak = 0;
+    private long lastScreenCloseTime = 0;
+    private boolean screenWasOpen = false;
+
+    @Override
+    public void onDisable() {
+        screenWasOpen = false;
+        firstClick = true;
+        planHead = 0;
+    }
 
     @Handler
     public void onClientTick(ClientTickEvent.Post event) {
         long currentTime = System.currentTimeMillis();
+
+        if (mc.gui.screen() != null || mc.gui.overlay() != null) {
+            ((IAccessorKeyMapping) mc.options.keyAttack).pigeon$setClickCount(0);
+            mc.options.keyAttack.setDown(false);
+            firstClick = true;
+            planHead = 0;
+            lastClickTime = currentTime;
+            screenWasOpen = true;
+            return;
+        }
+
+        if (screenWasOpen) {
+            screenWasOpen = false;
+            lastScreenCloseTime = currentTime;
+        }
+
+        if (delayOnScreenClose.getValue() && currentTime - lastScreenCloseTime < 300) {
+            lastClickTime = currentTime;
+            return;
+        }
 
         if (!KeybindUtil.isPressed(mc.options.keyAttack)) {
             firstClick = true;
@@ -157,7 +189,7 @@ public class AutoClicker extends Module {
     private boolean weaponCheck() {
         if (any.getValue()) return true;
         ItemStack stack = mc.player.getMainHandItem();
-        if (stack.isEmpty()) return false;
+        if (stack.isEmpty()) return hand.getValue();
 
         if (sword.getValue() && stack.is(ItemTags.SWORDS)) return true;
         if (axe.getValue() && stack.is(ItemTags.AXES)) return true;

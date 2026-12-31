@@ -9,4 +9,7 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 public interface IAccessorKeyMapping {
     @Accessor("key")
     InputConstants.Key pigeon$getKey();
+
+    @Accessor("clickCount")
+    void pigeon$setClickCount(int clickCount);
 }

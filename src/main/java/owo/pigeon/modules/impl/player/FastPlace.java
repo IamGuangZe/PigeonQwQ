@@ -20,6 +20,7 @@ public class FastPlace extends Module {
     public IntSetting delay = setting("delay", 1, 0, 3, "tick", v -> true); // 0 代表完全无间隔
     public EnableSetting anyItem = setting("any-item", false, v -> true);
 
+    public EnableSetting hand = setting("hand", true, v -> !anyItem.getValue());
     public EnableSetting blocks = setting("blocks", true, v -> !anyItem.getValue());
     public ExpandSetting blocksFilter = setting("blocks-filter", v -> blocks.isVisible() && blocks.getValue());
     public EnableSetting endstone = setting("endstone", false, v -> blocksFilter.isVisible() && blocksFilter.getValue());
@@ -29,7 +30,6 @@ public class FastPlace extends Module {
     public EnableSetting snowAndEgg = setting("snow-and-egg", true, v -> itemsFilter.isVisible() && itemsFilter.getValue());
     public EnableSetting enderPearl = setting("ender-pearl", false, v -> itemsFilter.isVisible() && itemsFilter.getValue());
     public EnableSetting fishingRod = setting("fishing-rod", false, v -> itemsFilter.isVisible() && itemsFilter.getValue());
-    public EnableSetting nothing = setting("nothing", true, v -> !anyItem.getValue());
     public EnableSetting others = setting("others", false, v -> !anyItem.getValue());
 
     public boolean canFastPlace() {
@@ -37,7 +37,7 @@ public class FastPlace extends Module {
         if (anyItem.getValue()) return true;
 
         ItemStack itemStack = mc.player.getMainHandItem();
-        if (itemStack.isEmpty()) return nothing.getValue();
+        if (itemStack.isEmpty()) return hand.getValue();
 
         Item item = itemStack.getItem();
 
